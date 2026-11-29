@@ -151,7 +151,7 @@ local function Fire(self, tw, toPos)
         m.y,
         m.x * math.sin(yaw) + m.z * math.cos(yaw))
     self.fx:Muzzle(muzzle, 1.5)
-    self.audio:Play("turretShot")
+    self.audio:Play("turretShot", 0.6)
 
     -- 弹丸实体：同用 pirate-kit 的 cannon-ball prefab（自带材质）。ball 是父节点，飞行/落点
     -- 沿用 pr.ball:SetPosition / Remove。

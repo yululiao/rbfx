@@ -647,7 +647,7 @@ function Enemy:FireCannon(fromPos)
 
     -- 开炮反馈：炮口光 + 炮声（专用 cannonShot，由 powerful-cannon-shot 转码而来）
     self.fx:Muzzle(fromPos, 1.5)
-    self.audio:Play("cannonShot")
+    self.audio:Play("cannonShot", 0.6)
 
     -- 炮弹实体：pirate-kit 的 cannon-ball prefab（自带 kennypirate 材质）。ball 仍是父节点，
     -- 飞行/删除沿用 pr.ball:SetPosition / Remove，模型作子节点挂原点、按需缩放并关掉投影。
