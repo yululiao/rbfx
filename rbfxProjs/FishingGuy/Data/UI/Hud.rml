@@ -79,8 +79,8 @@
             color: #fff1caff; font-size: 20dp; font-weight: bold; pointer-events: none;
         }
         .txt { color: #f4e7cfff; font-size: 24dp; }
-        .seg_off { position: absolute; left: 0dp; width: 20dp; height: 50dp; background-color: #102e28ee; border-radius: 4dp; }
-        .seg_on { position: absolute; left: 0dp; width: 20dp; height: 50dp; decorator: image(jadeZone); }
+        .seg_off { position: absolute; left: 0dp; width: 20dp; height: 46dp; background-color: #102e28ee; border-radius: 4dp; }
+        .seg_on { position: absolute; left: 0dp; width: 20dp; height: 46dp; decorator: image(jadeZone); }
     </style>
 </head>
 <body class="fullscreen" style="pointer-events: none;">
@@ -139,7 +139,7 @@
 
     <!-- 拉杆竖条：外框 + 左侧 10 段进度灯。绿区与鱼标记是另开的两个定位文档（UI/ReelBar.rml、
          UI/FishMark.rml），位置由 Lua 每帧 SetPosition 驱动，这里只画静止部分。
-         段距 56dp × 10 = 560dp 与外框同高，内槽 14dp 留白对应 Config.REEL.pad。
+         段距 54dp × 10（灯高 46dp）落在 14..546 的内槽里，与 Config.REEL.pad / innerH 对齐；
          seg0 排在最底（top:504dp）往上递减：进度是从下往上涨的，Lua 那边 idx < segOn 的语义不变。 -->
     <div style="position: absolute; right: 40dp; top: 50%; width: 0dp; height: 0dp;">
         <div class="reel_label" data-if="showReel" style="left: -96dp; width: 96dp;">控鱼</div>
@@ -148,17 +148,17 @@
     <div style="position: absolute; right: 146dp; top: 50%; width: 0dp; height: 0dp;">
         <div class="reel_label" data-if="showReel" style="left: -32dp; width: 40dp;">捕获</div>
         <div id="reel_meter" data-if="showReel" style="position: absolute; left: -20dp; top: -280dp; width: 20dp; height: 560dp;">
-            <div style="position: absolute; left: -6dp; top: -8dp; width: 32dp; height: 576dp; decorator: image(bambooTrack);"></div>
-            <div class="seg_off" style="top: 504dp;"></div><div class="seg_on" data-if="seg0" style="top: 504dp;"></div>
-            <div class="seg_off" style="top: 448dp;"></div><div class="seg_on" data-if="seg1" style="top: 448dp;"></div>
+            <div style="position: absolute; left: -6dp; top: 0dp; width: 32dp; height: 560dp; decorator: image(bambooTrack);"></div>
+            <div class="seg_off" style="top: 500dp;"></div><div class="seg_on" data-if="seg0" style="top: 500dp;"></div>
+            <div class="seg_off" style="top: 446dp;"></div><div class="seg_on" data-if="seg1" style="top: 446dp;"></div>
             <div class="seg_off" style="top: 392dp;"></div><div class="seg_on" data-if="seg2" style="top: 392dp;"></div>
-            <div class="seg_off" style="top: 336dp;"></div><div class="seg_on" data-if="seg3" style="top: 336dp;"></div>
-            <div class="seg_off" style="top: 280dp;"></div><div class="seg_on" data-if="seg4" style="top: 280dp;"></div>
-            <div class="seg_off" style="top: 224dp;"></div><div class="seg_on" data-if="seg5" style="top: 224dp;"></div>
-            <div class="seg_off" style="top: 168dp;"></div><div class="seg_on" data-if="seg6" style="top: 168dp;"></div>
-            <div class="seg_off" style="top: 112dp;"></div><div class="seg_on" data-if="seg7" style="top: 112dp;"></div>
-            <div class="seg_off" style="top: 56dp;"></div><div class="seg_on" data-if="seg8" style="top: 56dp;"></div>
-            <div class="seg_off" style="top: 0dp;"></div><div class="seg_on" data-if="seg9" style="top: 0dp;"></div>
+            <div class="seg_off" style="top: 338dp;"></div><div class="seg_on" data-if="seg3" style="top: 338dp;"></div>
+            <div class="seg_off" style="top: 284dp;"></div><div class="seg_on" data-if="seg4" style="top: 284dp;"></div>
+            <div class="seg_off" style="top: 230dp;"></div><div class="seg_on" data-if="seg5" style="top: 230dp;"></div>
+            <div class="seg_off" style="top: 176dp;"></div><div class="seg_on" data-if="seg6" style="top: 176dp;"></div>
+            <div class="seg_off" style="top: 122dp;"></div><div class="seg_on" data-if="seg7" style="top: 122dp;"></div>
+            <div class="seg_off" style="top: 68dp;"></div><div class="seg_on" data-if="seg8" style="top: 68dp;"></div>
+            <div class="seg_off" style="top: 14dp;"></div><div class="seg_on" data-if="seg9" style="top: 14dp;"></div>
         </div>
     </div>
 
