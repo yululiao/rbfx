@@ -10,16 +10,23 @@
     resize-handle: 36dp 32dp 16dp 16dp;
 }
 
-/* ===== toy 主题贴图（Tools/gen_ui_toy.py 生成，改配色/尺寸要重跑脚本） =====
-   按钮不再出贴图：底色/描边/圆角全走 dp 单位的原生 background/border，任何缩放下都是硬边。
-   九宫格只留给面板 panel_dark（AI 手绘边框 826x561）。sprite 矩形里的 dp 只取数值，
-   单位不参与换算（见 StyleSheetParser 里 Get<float>()），所以写的是原始像素。 */
-@spritesheet panel_dark
+/* ===== 海盗主题贴图（Tools/gen_ui_pirate.py 生成，改配色/尺寸要重跑脚本） =====
+   按钮不出贴图：底色/描边/圆角全走 dp 单位的原生 background/border——decorator 画的是直角
+   四边形、不受 border-radius 裁切，挂在圆角按钮上会露出一圈方框（toy 主题踩过），所以按钮
+   只能靠配色（深木/绯红/海军蓝/铜金/铜绿 + 深棕描边）出效果。
+   九宫格只留给面板 panel_pirate（AI 手绘木框 + 羊皮纸 900x583）。sprite 矩形里的 dp 只取数值，
+   单位不参与换算（见 StyleSheetParser 里 Get<float>()），所以写的是原始像素；
+   四个数是 x y 宽 高（Rectanglef::FromPositionSize），不是 x0 y0 x1 y1——写成右下角坐标会让
+   内框越界，ninepatch 右侧那格反向采样，整块贴图左右翻转（横幅的骷髅被翻到右边就是这个）。
+   resolution 决定四角按多大画（角宽 dp = 原始像素 / resolution）：110px 的角 = 44dp，
+   正好把铁角件和麻绳整块保住，中间的羊皮纸随便拉伸。 */
+@spritesheet panel_pirate
 {
-    src: /Textures/UIStyle/ui_panel_dark.png;
-    resolution: 1.82;
-    panel_dark_outer: 0dp 0dp 826dp 561dp;
-    panel_dark_inner: 36dp 36dp 754dp 489dp;
+    src: /Textures/UIStyle/pirate_panel.png;
+    resolution: 2.5;
+    pirate_panel_outer: 0dp 0dp 900dp 583dp;
+    /* 内框 = (110,110) 起、宽 680 高 363 → 右下角落在 (790,473)，四边各留 110px 的角。 */
+    pirate_panel_inner: 110dp 110dp 680dp 363dp;
 }
 
 body
@@ -74,15 +81,16 @@ body
     cursor: unavailable;
 }
 
-/* button：纯色底 + 描边 + 圆角，全走 RmlUi 原生 background/border，单位是 dp，任何缩放下
-   都是硬边。早先的四色九宫格贴图会在按钮上叠出一圈半透方框（四角/边条采样与 dp 缩放耦合），
-   故按钮不再挂 decorator；九宫格只留给面板 panel_dark。
-   类决定底色：.btn_primary/.btn_secondary/.btn_accent/.btn_neutral/.btn_clear，无类落到中性 taupe。 */
+/* button：纯色底 + 深棕描边 + 圆角，全走 RmlUi 原生 background/border，单位是 dp，任何缩放下
+   都是硬边（decorator 不受 border-radius 裁切，贴图/渐变挂在圆角按钮上会露方框，故一律不用）。
+   类决定底色：.btn_primary 绯红 / .btn_secondary 海军蓝 / .btn_accent 铜金 / .btn_neutral 深木 /
+   .btn_clear 铜绿，无类落到深木。浅字挂一圈深棕描边（font-effect: outline），海盗风的"刻字"感
+   靠它；铜金底上是深字，不需要描边。 */
 button,
 input.submit
 {
-    background-color: #9a8670ff;
-    border: 3dp #4a3626ff;
+    background-color: #7a5637ff;
+    border: 3dp #1f1209ff;
     border-radius: 14dp;
     display: inline-block;
     text-align: center;
@@ -90,95 +98,93 @@ input.submit
     margin-right: 4dp;
     tab-index: auto;
     font-weight: bold;
-    color: #3b2a1cff;
+    color: #fff3d6ff;
+    font-effect: outline(2dp #1f1209ff);
 }
 
 .btn_primary
 {
-    background-color: #e05a3fff;
-    color: #fff8eeff;
+    background-color: #b8372bff;
 }
 
 .btn_secondary
 {
-    background-color: #2e8b8bff;
-    color: #fff8eeff;
+    background-color: #24507aff;
 }
 
 .btn_accent
 {
-    background-color: #f0b23cff;
-    color: #3b2a1cff;
+    background-color: #e2a62fff;
+    color: #2b1a0eff;
+    font-effect: none;
 }
 
 .btn_neutral
 {
-    background-color: #9a8670ff;
-    color: #3b2a1cff;
+    background-color: #7a5637ff;
 }
 
-/* 语音面板的「清除」：和同排的录制/试听区分开，用琥珀橙而不是中性 taupe。 */
+/* 语音面板的「清除」：和同排的录制/试听区分开，用铜绿而不是深木。 */
 .btn_clear
 {
-    background-color: #cd8435ff;
-    color: #3b2a1cff;
+    background-color: #2f7f78ff;
 }
 
 button:hover,
 input.submit:hover
 {
-    background-color: #a89480ff;
+    background-color: #8d6644ff;
 }
 
 .btn_primary:hover
 {
-    background-color: #ea6a4dff;
+    background-color: #cf4a3cff;
 }
 
 .btn_secondary:hover
 {
-    background-color: #37a0a0ff;
+    background-color: #2e6396ff;
 }
 
 .btn_accent:hover
 {
-    background-color: #f6c05aff;
+    background-color: #f2bb4aff;
 }
 
 button:active,
 input.submit:active
 {
-    background-color: #857361ff;
+    background-color: #5f4129ff;
 }
 
 .btn_primary:active
 {
-    background-color: #c44a30ff;
+    background-color: #932a20ff;
 }
 
 .btn_secondary:active
 {
-    background-color: #257272ff;
+    background-color: #1b3d5eff;
 }
 
 .btn_accent:active
 {
-    background-color: #d29a2cff;
+    background-color: #bd8822ff;
 }
 
 .btn_clear:hover
 {
-    background-color: #d79245ff;
+    background-color: #3a968eff;
 }
 
 .btn_clear:active
 {
-    background-color: #b3712cff;
+    background-color: #256560ff;
 }
 
 input.submit:disabled
 {
-    background-color: #b8aa9aff;
+    background-color: #6b6258ff;
 }
 
 /* X button */
@@ -219,10 +225,16 @@ textarea
     margin-top: 4dp;
 }
 
-/* 深色木质卡片（设置/语音/侧边栏面板）：AI 手绘边框 + 九宫格拉伸 */
+/* 海盗面板（开始/结算/设置/语音/侧边栏）：AI 手绘木框 + 羊皮纸，九宫格拉伸。
+   木框在源图里约 60~70px 厚 = 24~28dp，所以内容 padding 至少 44dp 起（见各面板内联值），
+   文字才不会压到木头上；四角铁角件占 44dp 见方，关闭叉就摆在角件上。
+   box-sizing: border-box —— RmlUi 默认 content-box，width:640dp + 左右各 44dp padding 会撑成
+   728dp：竖屏画布只有约 702dp，面板会顶出屏幕，而且 left:-320dp 只回退了内容宽的一半、
+   整块会偏右 44dp。声明成 border-box 后 width 就是整块宽，left:-width/2 才是真的居中。 */
 .panel_card
 {
-    decorator: ninepatch(panel_dark_outer, panel_dark_inner);
+    box-sizing: border-box;
+    decorator: ninepatch(pirate_panel_outer, pirate_panel_inner);
 }
 
 /* checkbox, radio */
@@ -232,9 +244,9 @@ input.checkbox
     height: 16dp;
     vertical-align: -3dp;
     margin-right: 4dp;
-    border: 2dp #f4e7cf;
+    border: 2dp #c9963a;
     border-radius: 5dp;
-    background: #4a3626;
+    background: #3a2416;
 }
 
 input.radio
@@ -251,7 +263,7 @@ input.checkbox:checked:hover,
 input.radio:hover,
 input.radio:checked:hover
 {
-    background: #6b5137;
+    background: #5b3a22;
 }
 
 input.checkbox:checked
@@ -435,8 +447,8 @@ scrollbarvertical > sliderbar
     height: auto;
 }
 
-/* progress：深棕凹槽 + 金色填充。条高只有 10dp，用九宫格贴图会把边框压到亚像素，
-   所以这里保留纯色/渐变（圆角半径也小，硬边不明显），不再挂贴图。 */
+/* progress：深木凹槽 + 金色填充（经验条/装弹条）。条高只有 10~12dp，用九宫格贴图会把边框压到
+   亚像素，所以这里保留纯色/渐变（圆角半径也小，硬边不明显），不再挂贴图。 */
 progress
 {
     display: block;
@@ -444,7 +456,7 @@ progress
     border-radius: 6dp;
     padding: 2dp;
     overflow: hidden;
-    decorator: gradient(vertical #3f2c1e #6b4630);
+    decorator: gradient(vertical #24160c #4a2f1c);
 }
 
 progress.horizontal
@@ -461,7 +473,7 @@ progress fill
 {
     border: 0dp;
     border-radius: 4dp;
-    decorator: gradient(vertical #ffd57a #f0a62e);
+    decorator: gradient(vertical #ffe08a #e8a32a);
 }
 
 .resize-handle

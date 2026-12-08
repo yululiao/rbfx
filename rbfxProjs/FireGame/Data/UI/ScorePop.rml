@@ -13,8 +13,9 @@
        * 文本/显隐走数据绑定（{{text}} / data-if="visible"），不支持内联 style 绑定；
          visible=false 时整棵不进渲染树，池里“闲置”的槽位零渲染开销。 -->
   <body style="display: block; position: absolute; width: 200dp; height: 44dp; pointer-events: none;">
+    <!-- font-effect: outline 是海盗主题的"刻字"感来源；飘字压在浅色海面/沙滩上必须有深棕描边才读得清。 -->
     <div data-model="{{__data_model_id}}">
-      <div data-if="visible" style="width: 200dp; text-align: center; color: #ffd24dff; font-size: 34dp; font-weight: bold;">{{text}}</div>
+      <div data-if="visible" style="width: 200dp; text-align: center; color: #ffd24dff; font-size: 34dp; font-weight: bold; font-effect: outline(2dp #2b1a0eff);">{{text}}</div>
     </div>
   </body>
 </rml>

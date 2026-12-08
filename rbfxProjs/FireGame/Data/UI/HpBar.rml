@@ -33,11 +33,13 @@
     <link type="text/rcss" href="default.rcss"/>
     <style>
         /* 常驻暗槽：告诉玩家上限是 3。比亮格四周各宽 6px，露出一圈边当描边。
+           海盗风：深木底 + 铜边（border-box，尺寸仍按原来的 308x52 落位，亮格坐标不动）。
            画布高度翻倍后整块下移 32px 保持垂直居中（64 版里它是 top 6 / 高 52，正好居中）。 */
-        .track { position: absolute; left: 6px; top: 38px; width: 308px; height: 52px;
-                 background-color: #00000077; border-radius: 7px; }
+        .track { position: absolute; left: 6px; top: 38px; width: 308px; height: 52px; box-sizing: border-box;
+                 background-color: #2b1a0e; border: 3px #c9963a; border-radius: 7px; }
         /* 亮格：96px 宽，左起 10 / 112 / 214（格间距 6px，最右格 310px 处正好收进槽内）。
-           绿与炮塔连续条（UI/TurretHpBar.rml）同色系，主角、友方同一种绿。 */
+           绿与炮塔连续条（UI/TurretHpBar.rml）同色系，主角、友方同一种绿——血量语义不跟主题走：
+           概念图里那版红底血条是"敌我同色"，玩家会读成敌人。 */
         .pip { position: absolute; top: 44px; width: 96px; height: 40px;
                background-color: #37d17aff; border-radius: 5px; }
         .p1 { left: 10px; }
@@ -49,7 +51,7 @@
            left = cx + r*sin(a) - 3，top = cy - r*cos(a) - 7，a = 7.5° + 15°*(N-1)。
            改环大小要重算全部 24 个 left/top/rotate。 */
         .cd_dim { position: absolute; width: 6px; height: 14px; border-radius: 3px;
-                  background-color: #ffffff26; }
+                  background-color: #2b1a0e66; }
         /* 亮刻度用与血条同一种绿：黄色和沙滩底色撞在一起读不出来。 */
         .cd_lit { position: absolute; width: 6px; height: 14px; border-radius: 3px;
                   background-color: #37d17aff; }

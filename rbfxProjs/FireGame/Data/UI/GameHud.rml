@@ -33,52 +33,56 @@
     <link type="text/rcss" href="default.rcss"/>
     <style>
         .bar_track { position: relative; background-color: #00000066; border-radius: 6dp; overflow: hidden; }
+        /* 左上波次/等级与右上分数维持原样（纯文字，不垫木牌/卷轴）：那两块贴图在窄屏上互相挤压、
+           又抢了战场视野，已回退。 */
         .label { color: #f4e7cfe6; font-size: 22dp; }
         .big { color: #ffffffff; font-size: 64dp; font-weight: bold; }
-        /* 摇杆外环用原来的 StickRing.png（白 18% alpha 软边环）：玩具风的橙色环在摇杆上
-           太抢眼，外圈保持原来的低调白环；内圈手柄仍用玩具风 ui_knob.png。
-           border-radius 实心圆是 RmlUi 的多边形逼近、边缘不做 AA，手机上（backbuffer
-           低于物理像素再拉伸）硬台阶特别明显，所以仍走贴图 + 双线性拉伸。 */
+        /* 羊皮纸上的字：深棕墨色，不描边（描边在浅底上会糊成一团）。 */
+        .ink { color: #3b2a1cff; }
+        .ink_soft { color: #6b4a32ff; }
+        /* 标题：烫金 + 深棕描边（羊皮纸上金色对比不足，靠描边立住）。 */
+        .title { color: #f2b632ff; font-weight: bold; font-effect: outline(3dp #2b1a0eff); }
+        /* 摇杆底环：船舵（八辐 + 把手）。整只舵压到 55% 不透明度——底环是"底盘"、帽才是主角，
+           实心木舵铺满 224dp 会把移动中的帽淹掉（toy 主题当初也是因为橙色环太抢眼才退回白环）。
+           圆形仍然走贴图 + 双线性拉伸：border-radius 实心圆是 RmlUi 的多边形逼近、边缘不做 AA，
+           真机 backbuffer 低于物理像素再拉伸时硬台阶特别明显。 */
         @spritesheet joystick {
-            src: /Textures/StickRing.png;
-            ringDisc: 0dp 0dp 256dp 256dp;
+            src: /Textures/UIStyle/pirate_wheel.png;
+            wheelDisc: 0dp 0dp 256dp 256dp;
         }
-        #stick_ring { decorator: image(ringDisc); }
-        /* 圆形按钮同一套解法：border-radius 实心圆是多边形逼近、边缘不做 AA，再加上真机
-           backbuffer 低于物理像素再拉伸，边上的硬台阶特别明显。改用 256x256 软边圆盘贴图，
-           靠 decorator 的双线性缩放到元素尺寸（画多大都平滑）。
-           贴图与配色由 Tools/gen_ui_toy.py 生成（颜色烘进贴图：decorator 不能染色，改配色要重跑）。
-           注意：三张图必须用不同的 sprite 名，同名会在全局精灵表里互相覆盖。 */
-        @spritesheet hud_voice {
-            src: /Textures/UIStyle/ui_disc_teal.png;
-            voiceDisc: 0dp 0dp 256dp 256dp;
-        }
+        #stick_ring { decorator: image(wheelDisc); opacity: 0.55; }
+        /* 圆形按钮同一套解法（软边圆盘贴图，decorator 双线性缩放到元素尺寸）。
+           登船/下船是同一只木盘配两种包边：金边=上船、铜绿边=下船，文字由 RML 叠在上面。
+           贴图与配色由 Tools/gen_ui_pirate.py 生成（颜色烘进贴图：decorator 不能染色，改配色要重跑）。
+           注意：每张图必须用不同的 sprite 名，同名会在全局精灵表里互相覆盖。 */
         @spritesheet hud_board {
-            src: /Textures/UIStyle/ui_disc_gold.png;
+            src: /Textures/UIStyle/pirate_btn_board.png;
             boardDisc: 0dp 0dp 256dp 256dp;
         }
         @spritesheet hud_disembark {
-            src: /Textures/UIStyle/ui_disc_coral.png;
+            src: /Textures/UIStyle/pirate_btn_disembark.png;
             disembarkDisc: 0dp 0dp 256dp 256dp;
         }
-        /* 设置按钮不写字：直接挂一枚齿轮图标（通用的设置符号，Tools/gen_ui_toy.py 生成），
-           图标本身就是按钮，不再垫圆盘。独立 sprite 表，别和其它盘共用名字。 */
+        /* 设置按钮不写字：直接挂一只船舵图标（与摇杆底环同一张图、不同 sprite 名）。
+           44dp 下舵的细节看不清，但"圆环 + 八根把手"的剪影仍读得出是设置入口。 */
         @spritesheet hud_gear {
-            src: /Textures/UIStyle/ui_icon_gear.png;
+            src: /Textures/UIStyle/pirate_wheel.png;
             gearIcon: 0dp 0dp 256dp 256dp;
         }
         #settings_btn { decorator: image(gearIcon); }
         #board_btn { decorator: image(boardDisc); }
         #disembark_btn { decorator: image(disembarkDisc); }
-        /* 开火键：外圈直接复用摇杆那张软边圆环（同图同 sprite 名，不另建表），圆内一颗
-           bullet.png 原图（128x128，decorator 拉伸到 64dp）。decorator 不能染色，
-           改配色只能换图。玩具风珊瑚环 ui_ring.png 是为垫当初那 24 段 CD 刻度才换上的，
-           刻度已从屏幕上删掉（只留主角头顶那圈），外圈跟着回退，右下角不再抢戏。 */
+        /* 开火键：木盾 + 铜边做底，圆心一颗铁炮弹（128x128，decorator 拉伸到 34/42dp）。
+           decorator 不能染色，改配色只能换图。 */
+        @spritesheet hud_fire {
+            src: /Textures/UIStyle/pirate_fire_disc.png;
+            fireDisc: 0dp 0dp 256dp 256dp;
+        }
         @spritesheet hud_bullet {
-            src: /Textures/bullet.png;
+            src: /Textures/UIStyle/pirate_cannonball.png;
             bulletIcon: 0dp 0dp 128dp 128dp;
         }
-        #fire_btn { decorator: image(ringDisc); }
+        #fire_btn { decorator: image(fireDisc); }
         #fire_icon { decorator: image(bulletIcon); }
         /* 主题图标的 2x 版：default.rcss 的 theme 图集取自 RmlUI-1x.png，勾号只有 16px；
            本作 UI 整体按短边缩到 0.5~0.6，16px 再缩一次就糊成白点（EmptyTest 不缩放，
@@ -99,19 +103,19 @@
             close-button-2x: 0px 0px 40px 40px;
         }
         input.checkbox:checked { decorator: image(check-mark-2x); }
-        /* 对话框右上角的关闭叉：主题图集里的 close-button（白色 X，源图 0,0 40x40），不垫
-           底 plate——面板本身就是底。绝对定位量到 panel_card 的 padding box，而 panel_dark 的
-           九宫格边带只有 19.8dp（源图 36px / resolution 1.82），但 AI 手绘的圆角在角上往里鼓，
-           截屏量到角上约 28dp 才见深色区；28dp 的偏移正好把白叉压在奶油线上（白底等于隐形），
-           所以两边各取 40dp。div 挂 data-event-click 与 #settings_btn 同一写法。 */
-        .dialog_close { position: absolute; right: 40dp; top: 40dp; width: 26dp; height: 26dp;
+        /* 对话框右上角的关闭叉：主题图集里的 close-button（白色 X，源图 0,0 40x40），垫一枚深木
+           圆底——background-color + border-radius 会被 RmlUi 裁切，可以和 decorator 的 X 叠用。
+           位置压在面板四角的铁角件上（角件占 44dp 见方、角宽 = 源图 110px / resolution 2.5）：
+           白叉在深色角件上才看得见，羊皮纸上是隐形的。div 挂 data-event-click 与 #settings_btn 同一写法。 */
+        .dialog_close { position: absolute; right: 12dp; top: 12dp; width: 32dp; height: 32dp;
+                        background-color: #2a1a10e6; border: 2dp #c9963aff; border-radius: 16dp;
                         decorator: image(close-button-2x); cursor: pointer; }
         #fire_icon_big { decorator: image(bulletIcon); }
-        /* 按下态高亮：一张奶白半透明软边圆盘（ui_press.png），叠在珊瑚色外环上整块亮起来。
+        /* 按下态高亮：一张暖金半透明软边圆盘（pirate_press.png），叠在木盾上整块亮起来。
            :active 用不了——#fire_btn 是 pointer-events:none 的纯绘制件，RmlUi 永远不知道
            它被按下；按钮的实际输入由 core/FireButton.lua 直接读，按下态也由 Lua 推回来。 */
         @spritesheet hud_fire_press {
-            src: /Textures/UIStyle/ui_press.png;
+            src: /Textures/UIStyle/pirate_press.png;
             firePressDisc: 0dp 0dp 256dp 256dp;
         }
         #fire_press { decorator: image(firePressDisc); }
@@ -131,7 +135,7 @@
     <div style="position: absolute; left: 28dp; top: 24dp; width: 300dp;">
         <div class="label">第{{wave}}波</div>
         <div class="label" style="margin-top: 10dp; font-size: 24dp; color: #ffd24dff;">LV {{level}}</div>
-        <!-- 经验条底色：主题 default.rcss 给 progress 挂的是深棕渐变凹槽 decorator（不是
+        <!-- 经验条底色：主题 default.rcss 给 progress 挂的是深木渐变凹槽 decorator（不是
              background-color，只覆盖 background-color 没用），这里按元素覆成深灰。两档取
              38/3c 这种肉眼无差的邻值：照抄主题的 gradient 写法最稳，又不落在退化渐变上。 -->
         <progress class="horizontal" data-value="xp" style="display: block; margin-top: 4dp; width: 260dp; height: 10dp; decorator: gradient(vertical #383838 #3c3c3c);"/>
@@ -176,10 +180,10 @@
          沿右边缘堆在扇形弧外（right36/bottom420）：右下角那块留给
          以角落为圆心的按钮扇形，96dp 的按钮放进去会把弧打断。 -->
     <div data-if="showBoard" id="board_btn" data-event-click="board" style="position: absolute; right: 36dp; bottom: 420dp; width: 96dp; height: 96dp; text-align: center; pointer-events: auto;">
-        <div style="position: relative; top: 32dp; color: #3b2a1ce6; font-size: 30dp; font-weight: bold;">登船</div>
+        <div style="position: relative; top: 32dp; color: #fff3d6ff; font-size: 30dp; font-weight: bold; font-effect: outline(2dp #1f1209ff);">登船</div>
     </div>
     <div data-if="showDisembark" id="disembark_btn" data-event-click="disembark" style="position: absolute; right: 36dp; bottom: 420dp; width: 96dp; height: 96dp; text-align: center; pointer-events: auto;">
-        <div style="position: relative; top: 32dp; color: #ffffffff; font-size: 30dp; font-weight: bold;">下船</div>
+        <div style="position: relative; top: 32dp; color: #fff3d6ff; font-size: 30dp; font-weight: bold; font-effect: outline(2dp #1f1209ff);">下船</div>
     </div>
 
     <!-- 右下：开火键（仅手动开火时渲染，data-if="showFireButton"）。外圈借摇杆那张软边
@@ -208,10 +212,10 @@
          top:300dp 在横屏下会把按钮推出屏幕外。 -->
     <div id="start_panel" data-if="showStart" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000b3; text-align: center; pointer-events: auto;">
         <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0;">
-            <div style="position: absolute; left: -320dp; top: -150dp; width: 640dp;">
-                <div style="color: #ffffffff; font-size: 72dp; font-weight: bold;">海盗防线</div>
-                <div class="label" style="margin-top: 24dp; font-size: 32dp;">拖动摇杆走位躲海盗，默认自动开火</div>
-                <button class="btn_primary" data-event-click="start" style="margin-top: 52dp; padding: 18dp 64dp; font-size: 32dp;">开始游戏</button>
+            <div class="panel_card" style="position: absolute; left: -320dp; top: -185dp; width: 640dp; padding: 56dp 44dp 60dp 44dp;">
+                <div class="title" style="font-size: 68dp;">海盗防线</div>
+                <div class="ink" style="margin-top: 20dp; font-size: 28dp;">拖动摇杆走位躲海盗，默认自动开火</div>
+                <button class="btn_primary" data-event-click="start" style="margin-top: 44dp; padding: 18dp 64dp; font-size: 32dp;">开始游戏</button>
             </div>
         </div>
     </div>
@@ -221,9 +225,9 @@
          挤出屏幕（复活/再开/分享/语音四条都在时总高已过 480dp）。 -->
     <div id="end_panel" data-if="gameOver" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000b3; text-align: center; pointer-events: auto;">
         <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0;">
-            <div style="position: absolute; left: -320dp; top: -240dp; width: 640dp;">
-                <div style="color: #ffffffff; font-size: 72dp; font-weight: bold;">{{endTitle}}</div>
-                <div class="label" style="margin-top: 12dp; font-size: 34dp;">SCORE {{endScore}}</div>
+            <div class="panel_card" style="position: absolute; left: -320dp; top: -258dp; width: 640dp; padding: 56dp 44dp 60dp 44dp;">
+                <div class="title" style="font-size: 60dp;">{{endTitle}}</div>
+                <div class="ink" style="margin-top: 12dp; font-size: 34dp; font-weight: bold;">SCORE {{endScore}}</div>
                 <!-- 看广告复活（休眠链路）：reviveAvailable 三层全真才亮——败局未用过 + 宿主 SDK 可用
                      + Config.AD.REWARDED_UNIT_ID 非空。当前没广告位时整条不渲染，玩家看不到任何广告痕迹；
                      金色放在“再来一局”之上：败局这一刻是“不甘心”的峰值，续战是首选动作。 -->
@@ -252,34 +256,33 @@
          语音与开火方式；开火方式是纯本地设置，所以设置按钮恒在（见顶部 #settings_btn）。 -->
     <div data-if="settingsOpen" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000b3; pointer-events: auto;">
         <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0;">
-            <!-- 内边距不是四边等分（三块 panel_card 同此）：panel_dark 的九宫格
-                 边框是源图 36px / resolution 1.82 ≈ 19.8dp 厚，而 ninepatch 画在元素的
-                 padding box 上，四边都只给 24dp 时最下面那颗按钮离外框只剩 4dp、顶上标题也
-                 几乎贴上奶油线（CJK 字形基本吃满 em 框，行框上方那点空是虚的）。故上 40dp、
-                 下 44dp、左右仍 24dp；比原来四边 24dp 多出 36dp 高度，用 top 各上抬 18dp
-                 抵掉，面板视觉中心不变。
+            <!-- 内边距不是四边等分（三块 panel_card 同此）：panel_pirate 的木框在源图里约
+                 60~70px 厚 / resolution 2.5 ≈ 24~28dp，ninepatch 画在元素的 padding box 上，
+                 四边都只给 24dp 时文字会直接压在木头上（CJK 字形基本吃满 em 框，行框上方那点空
+                 是虚的）。故上 52dp、下 56dp、左右 44dp；比原来 40/44/24 多出 24dp 高度，
+                 用 top 各上抬 12dp 抵掉，面板视觉中心不变。
                  底部那行「关闭」按钮已换成右上角的叉（见 .dialog_close）：卡片高度由内容撑出，
                  少一行就矮一截而 top 钉在中心上，故设置/侧边栏各下移约半行高（45/34dp）找回
                  中心；语音面板删的只是同一排的第二颗按钮，排高没变，top 不动。 -->
-            <div class="panel_card" style="position: absolute; left: -320dp; top: -273dp; width: 640dp; padding: 40dp 24dp 44dp 24dp; text-align: center;">
+            <div class="panel_card" style="position: absolute; left: -320dp; top: -285dp; width: 640dp; padding: 52dp 44dp 56dp 44dp; text-align: center;">
                 <div class="dialog_close" data-event-click="settings_close"></div>
-                <div style="color: #ffffffff; font-size: 38dp; font-weight: bold;">设置</div>
+                <div class="title" style="font-size: 40dp;">设置</div>
 
                 <!-- 屏幕方向：宿主 setDeviceOrientation 才出现。一颗按钮做反向切换（当前竖屏就写
                      「切换横屏」），底下那行写当前方向——两个按钮摆在一起玩家还得先对照状态行
                      再选，选错就是白转一次屏。按钮样式仍然不能绑定变量（内联 style 里塞 {{}}
                      会让 RCSS 解析器直接崩，见文件头），但按钮文字绑定是允许的。 -->
                 <div data-if="orientationAvailable" style="margin-top: 26dp;">
-                    <div class="label" style="font-size: 24dp; color: #ffffffd9;">屏幕方向</div>
+                    <div class="ink" style="font-size: 24dp;">屏幕方向</div>
                     <div style="margin-top: 12dp;">
                         <button class="btn_secondary" data-event-click="orientation_toggle" style="padding: 12dp 44dp; font-size: 26dp;">{{orientationToggleLabel}}</button>
                     </div>
-                    <div class="label" style="margin-top: 10dp; font-size: 20dp; color: #f4e7cf99;">{{orientationStatus}}</div>
+                    <div class="ink_soft" style="margin-top: 10dp; font-size: 20dp;">{{orientationStatus}}</div>
                 </div>
 
                 <!-- 自定义语音：宿主 SDK 可用才出现（编辑器/桌面没有麦克风通路） -->
                 <div data-if="voiceAvailable" style="margin-top: 26dp;">
-                    <div class="label" style="font-size: 24dp; color: #ffffffd9;">自定义语音</div>
+                    <div class="ink" style="font-size: 24dp;">自定义语音</div>
                     <button class="btn_secondary" data-event-click="voice_open" style="margin-top: 12dp; padding: 12dp 36dp; font-size: 26dp;">录制语音</button>
                 </div>
 
@@ -288,10 +291,10 @@
                      change 事件写回、再回推 Shooting。尺寸比主题默认的 16dp 大一圈，跟旁边
                      26dp 的字配上；勾号用 2x 图集（见顶部 theme2x）。 -->
                 <div style="margin-top: 26dp;">
-                    <div class="label" style="font-size: 24dp; color: #ffffffd9;">开火方式</div>
+                    <div class="ink" style="font-size: 24dp;">开火方式</div>
                     <div style="margin-top: 12dp;">
                         <input type="checkbox" data-checked="fireAuto" data-event-click="fire_mode_toggle" style="width: 26dp; height: 26dp; vertical-align: middle;"/>
-                        <span style="margin-left: 10dp; font-size: 26dp; color: #ffffffff; vertical-align: middle;">自动开火</span>
+                        <span class="ink" style="margin-left: 10dp; font-size: 26dp; vertical-align: middle;">自动开火</span>
                     </div>
                 </div>
 
@@ -305,28 +308,29 @@
         <!-- 居中锚点：left 50% 的零尺寸盒 + 内层左移半个卡片宽（不依赖负 margin，与旧面板同一手法）。
              面板自身 pointer-events:auto，否则会从 body 的 none 继承成点不动。 -->
         <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0;">
-            <!-- 宽 640dp（窄横竖屏画布约 700dp：即使 box-sizing 按 content-box 算，加 24dp 两侧 padding 仍不超宽） -->
-            <div class="panel_card" style="position: absolute; left: -320dp; top: -268dp; width: 640dp; padding: 40dp 24dp 44dp 24dp; text-align: center;">
+            <!-- 宽 640dp：panel_card 已是 border-box，左右各 44dp padding 含在 640 里，
+                 窄竖屏画布约 702dp 也放得下（内容宽 552dp）。 -->
+            <div class="panel_card" style="position: absolute; left: -320dp; top: -280dp; width: 640dp; padding: 52dp 44dp 56dp 44dp; text-align: center;">
                 <div class="dialog_close" data-event-click="voice_close"></div>
-                <div style="color: #ffffffff; font-size: 38dp; font-weight: bold;">自定义语音</div>
-                <div class="label" style="margin-top: 8dp; font-size: 20dp; color: #ffffff99;">录一句，战场上放你自己的声音（最长 3 秒）；清除后回到预置旁白</div>
+                <div class="title" style="font-size: 40dp;">自定义语音</div>
+                <div class="ink_soft" style="margin-top: 8dp; font-size: 20dp;">录一句，战场上放你自己的声音（最长 3 秒）；清除后回到预置旁白</div>
 
                 <div style="margin-top: 22dp;">
-                    <div class="label" style="font-size: 24dp; color: #ffffffd9;">失守吐槽 · 防线被攻破时播</div>
+                    <div class="ink" style="font-size: 24dp;">失守吐槽 · 防线被攻破时播</div>
                     <button class="btn_primary" data-event-click="voice_rec_lose" style="margin-top: 8dp; padding: 10dp 32dp; font-size: 24dp;">录一句</button>
                     <button class="btn_secondary" data-event-click="voice_preview_lose" style="margin-top: 8dp; margin-left: 14dp; padding: 10dp 28dp; font-size: 24dp;">试听</button>
                     <button class="btn_clear" data-event-click="voice_clear_lose" style="margin-top: 8dp; margin-left: 14dp; padding: 10dp 28dp; font-size: 24dp;">清除</button>
                 </div>
 
                 <div style="margin-top: 18dp;">
-                    <div class="label" style="font-size: 24dp; color: #ffffffd9;">连杀战吼 · 5 连杀起每档播</div>
+                    <div class="ink" style="font-size: 24dp;">连杀战吼 · 5 连杀起每档播</div>
                     <button class="btn_primary" data-event-click="voice_rec_kill" style="margin-top: 8dp; padding: 10dp 32dp; font-size: 24dp;">录一句</button>
                     <button class="btn_secondary" data-event-click="voice_preview_kill" style="margin-top: 8dp; margin-left: 14dp; padding: 10dp 28dp; font-size: 24dp;">试听</button>
                     <button class="btn_clear" data-event-click="voice_clear_kill" style="margin-top: 8dp; margin-left: 14dp; padding: 10dp 28dp; font-size: 24dp;">清除</button>
                 </div>
 
-                <div data-if="voiceRecording" style="margin-top: 16dp; color: #ff6b6bff; font-size: 24dp; font-weight: bold;">● 录音中…</div>
-                <div class="label" style="margin-top: 12dp; font-size: 20dp; color: #f4e7cf99;">{{voiceStatus}}</div>
+                <div data-if="voiceRecording" style="margin-top: 16dp; color: #b8372bff; font-size: 24dp; font-weight: bold;">● 录音中…</div>
+                <div class="ink_soft" style="margin-top: 12dp; font-size: 20dp;">{{voiceStatus}}</div>
 
                 <div style="margin-top: 22dp;">
                     <button class="btn_secondary" data-event-click="voice_filter" style="padding: 10dp 28dp; font-size: 24dp;">音色 {{voiceFilterName}}</button>
@@ -341,11 +345,11 @@
     <div data-if="sidebarGuide" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000b3; pointer-events: auto;">
         <!-- 居中锚点：与语音面板同一手法（left/top 50% 零尺寸盒 + 内层左上回半个卡片） -->
         <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0;">
-            <div class="panel_card" style="position: absolute; left: -300dp; top: -144dp; width: 600dp; padding: 40dp 24dp 44dp 24dp; text-align: center;">
+            <div class="panel_card" style="position: absolute; left: -300dp; top: -156dp; width: 600dp; padding: 52dp 44dp 56dp 44dp; text-align: center;">
                 <div class="dialog_close" data-event-click="sidebar_close"></div>
-                <div style="color: #ffffffff; font-size: 38dp; font-weight: bold;">添加到侧边栏</div>
-                <div class="label" style="margin-top: 12dp; font-size: 22dp; color: #ffffffcc;">把游戏固定在抖音侧边栏，下次一键进入</div>
-                <div class="label" style="margin-top: 6dp; font-size: 22dp; color: #ffd24dff;">回归奖励：攻击 +20%，生命 +25%</div>
+                <div class="title" style="font-size: 40dp;">添加到侧边栏</div>
+                <div class="ink" style="margin-top: 12dp; font-size: 22dp;">把游戏固定在抖音侧边栏，下次一键进入</div>
+                <div style="margin-top: 6dp; font-size: 22dp; color: #b8372bff;">回归奖励：攻击 +20%，生命 +25%</div>
                 <div style="margin-top: 30dp;">
                     <button class="btn_accent" data-event-click="sidebar_go" style="padding: 14dp 44dp; font-size: 28dp;">去侧边栏</button>
                 </div>
