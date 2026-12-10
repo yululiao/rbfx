@@ -4,8 +4,8 @@
 			"Android": {},
 			"AssetFilter": {},
 			"Douyin": {},
-			"EngineBin": "D:/GameEngines/rbfx/msvc/bin/Release",
-			"EngineData": "D:/GameEngines/rbfx/msvc/bin",
+			"EngineBin": "D:/openSrc/rbfx/msvc/bin/Release",
+			"EngineData": "D:/openSrc/rbfx/msvc/bin",
 			"Name": "Windows",
 			"OutputDir": "Build/Windows",
 			"Platform": "WindowsDesktop",
@@ -14,7 +14,8 @@
 				"ColorFormatNoAlpha": "BC1",
 				"Container": "dds",
 				"NormalFormat": "BC5"
-			}
+			},
+			"WeChat": {}
 		},
 		{
 			"Android": {
@@ -22,8 +23,8 @@
 			},
 			"AssetFilter": {},
 			"Douyin": {},
-			"EngineBin": "D:/GameEngines/rbfx/msvc/bin/Release",
-			"EngineData": "D:/GameEngines/rbfx/msvc/bin",
+			"EngineBin": "D:/openSrc/rbfx/msvc/bin/Release",
+			"EngineData": "D:/openSrc/rbfx/msvc/bin",
 			"Name": "Android",
 			"OutputDir": "Build/Android",
 			"Platform": "Android",
@@ -32,15 +33,16 @@
 				"ColorFormatNoAlpha": "ETC2_RGB",
 				"Container": "ktx",
 				"NormalFormat": "ETC2_RGBA"
-			}
+			},
+			"WeChat": {}
 		},
 		{
 			"Android": {},
 			"AssetFilter": {},
 			"Douyin": {},
-			"EmsdkRoot": "D:/GameEngines/emsdk",
-			"EngineBin": "D:/GameEngines/rbfx/web/bin/Release",
-			"EngineData": "D:/GameEngines/rbfx/msvc/bin",
+			"EmsdkRoot": "D:/openSrc/emsdk",
+			"EngineBin": "D:/openSrc/rbfx/web/bin/Release",
+			"EngineData": "D:/openSrc/rbfx/msvc/bin",
 			"Name": "Web",
 			"OutputDir": "Build/Web",
 			"Platform": "Web",
@@ -49,7 +51,8 @@
 				"ColorFormatNoAlpha": "ETC2_RGB",
 				"Container": "ktx",
 				"NormalFormat": "ETC2_RGBA"
-			}
+			},
+			"WeChat": {}
 		},
 		{
 			"Android": {},
@@ -80,6 +83,9 @@
 					"Models/Quaternius_pirate-kit",
 					"Models/Characters-001",
 					"Models/Island",
+					"Models/Shoreline",
+					"Techniques",
+					"Shaders",
 					"Materials",
 					"Particle",
 					"RenderPaths",
@@ -108,10 +114,9 @@
 				"URHO3D_TIMELINE"
 			],
 			"Douyin": {},
-			"EmsdkRoot": "D:/GameEngines/emsdk",
-			"EngineBin": "D:/GameEngines/rbfx/cmake-build/minigame-douyin/bin/Release",
-			"EngineBuild": "Incremental",
-			"EngineData": "D:/GameEngines/rbfx/msvc/bin",
+			"EmsdkRoot": "D:/openSrc/emsdk",
+			"EngineBin": "D:/openSrc/rbfx/cmake-build/minigame-douyin/bin/Release",
+			"EngineData": "D:/openSrc/rbfx/msvc/bin",
 			"Name": "Douyin",
 			"OutputDir": "Build/Douyin",
 			"PackData": false,
@@ -121,7 +126,8 @@
 				"ColorFormatNoAlpha": "ETC2_RGB",
 				"Container": "ktx",
 				"NormalFormat": "ETC2_RGBA"
-			}
+			},
+			"WeChat": {}
 		},
 		{
 			"Android": {},
@@ -152,6 +158,9 @@
 					"Models/Quaternius_pirate-kit",
 					"Models/Characters-001",
 					"Models/Island",
+					"Models/Shoreline",
+					"Techniques",
+					"Shaders",
 					"Materials",
 					"Particle",
 					"RenderPaths",

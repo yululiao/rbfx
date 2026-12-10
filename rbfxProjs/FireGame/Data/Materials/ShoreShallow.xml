@@ -1,0 +1,7 @@
+<material>
+    <technique name="Techniques/FireShore.xml" />
+    <shader vsdefines="" psdefines="" />
+    <parameter name="MatDiffColor" value="0.12 0.38 0.40 0.60" />
+    <cull value="none" />
+    <renderorder value="127" />
+</material>

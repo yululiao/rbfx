@@ -1,0 +1,10 @@
+<material>
+    <texture slot="Albedo" name="Textures/ShoreDistance.png" />
+    <technique name="Techniques/FireSand.xml" />
+    <shader vsdefines="PBR IGNOREVERTEXCOLOR" psdefines="PBR IGNOREVERTEXCOLOR" />
+    <parameter name="MatDiffColor" value="0.86 0.78 0.56 1" />
+    <parameter name="Roughness" value="0.95" />
+    <parameter name="Metallic" value="0" />
+    <parameter name="ShoreFade" value="-0.20 -0.015 0 0" />
+    <parameter name="ShoreMask" value="-42.44967669896353 -7.203644726683867 0.011238931908806461 0.011220399204600216" />
+</material>

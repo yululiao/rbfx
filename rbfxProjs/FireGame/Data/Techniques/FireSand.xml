@@ -1,0 +1,9 @@
+<technique vs="FireSand" ps="FireSand">
+    <pass name="base" />
+    <pass name="litbase" />
+    <pass name="light" depthtest="equal" depthwrite="false" blend="add" />
+    <pass name="deferred" />
+    <pass name="depth" />
+    <pass name="alpha" vsdefines="TRANSPARENT SHORE_EDGE" psdefines="TRANSPARENT SHORE_EDGE" depthwrite="false" blend="premulalpha" />
+    <pass name="litalpha" vsdefines="TRANSPARENT SHORE_EDGE" psdefines="TRANSPARENT SHORE_EDGE" depthwrite="false" blend="add" />
+</technique>

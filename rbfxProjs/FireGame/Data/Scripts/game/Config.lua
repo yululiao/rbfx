@@ -30,6 +30,8 @@ Config.MODEL_FORWARD_YAW = 180.0
 ----------------------------------------------------------------------
 -- 关卡几何
 ----------------------------------------------------------------------
+-- Toggle wet sand, shallow water and animated shoreline foam together.
+Config.SHORE_EFFECTS = true
 Config.SEA_Y = -0.20                 -- 海平面高度
 Config.SEA_SIZE = 400.0              -- 海面 Plane 边长，够大到雾里消失
 Config.SEA_TILE = 24.0               -- 法线噪声平铺密度（400m 海面分 24 格，约 17m/格，舒缓涌浪；
