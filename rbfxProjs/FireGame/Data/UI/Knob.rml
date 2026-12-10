@@ -10,7 +10,9 @@
             src: /Textures/UIStyle/pirate_knob.png;
             knobDisc: 0dp 0dp 256dp 256dp;
         }
-        #knob_cap { decorator: image(knobDisc); }
+        #knob_cap {
+            decorator: image(knobDisc);
+        }
     </style>
   </head>
   <!-- 虚拟摇杆帽（黄铜罗盘）：body 必须带 position:absolute，

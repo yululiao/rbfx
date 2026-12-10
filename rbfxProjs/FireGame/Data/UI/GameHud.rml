@@ -42,48 +42,7 @@
         .ink_soft { color: #6b4a32ff; }
         /* 标题：烫金 + 深棕描边（羊皮纸上金色对比不足，靠描边立住）。 */
         .title { color: #f2b632ff; font-weight: bold; font-effect: outline(3dp #2b1a0eff); }
-        /* 摇杆底环：船舵（八辐 + 把手）。整只舵压到 55% 不透明度——底环是"底盘"、帽才是主角，
-           实心木舵铺满 224dp 会把移动中的帽淹掉（toy 主题当初也是因为橙色环太抢眼才退回白环）。
-           圆形仍然走贴图 + 双线性拉伸：border-radius 实心圆是 RmlUi 的多边形逼近、边缘不做 AA，
-           真机 backbuffer 低于物理像素再拉伸时硬台阶特别明显。 */
-        @spritesheet joystick {
-            src: /Textures/UIStyle/pirate_wheel.png;
-            wheelDisc: 0dp 0dp 256dp 256dp;
-        }
-        #stick_ring { decorator: image(wheelDisc); opacity: 0.55; }
-        /* 圆形按钮同一套解法（软边圆盘贴图，decorator 双线性缩放到元素尺寸）。
-           登船/下船是同一只木盘配两种包边：金边=上船、铜绿边=下船，文字由 RML 叠在上面。
-           贴图与配色由 Tools/gen_ui_pirate.py 生成（颜色烘进贴图：decorator 不能染色，改配色要重跑）。
-           注意：每张图必须用不同的 sprite 名，同名会在全局精灵表里互相覆盖。 */
-        @spritesheet hud_board {
-            src: /Textures/UIStyle/pirate_btn_board.png;
-            boardDisc: 0dp 0dp 256dp 256dp;
-        }
-        @spritesheet hud_disembark {
-            src: /Textures/UIStyle/pirate_btn_disembark.png;
-            disembarkDisc: 0dp 0dp 256dp 256dp;
-        }
-        /* 设置按钮不写字：直接挂一只船舵图标（与摇杆底环同一张图、不同 sprite 名）。
-           44dp 下舵的细节看不清，但"圆环 + 八根把手"的剪影仍读得出是设置入口。 */
-        @spritesheet hud_gear {
-            src: /Textures/UIStyle/pirate_wheel.png;
-            gearIcon: 0dp 0dp 256dp 256dp;
-        }
-        #settings_btn { decorator: image(gearIcon); }
-        #board_btn { decorator: image(boardDisc); }
-        #disembark_btn { decorator: image(disembarkDisc); }
-        /* 开火键：木盾 + 铜边做底，圆心一颗铁炮弹（128x128，decorator 拉伸到 34/42dp）。
-           decorator 不能染色，改配色只能换图。 */
-        @spritesheet hud_fire {
-            src: /Textures/UIStyle/pirate_fire_disc.png;
-            fireDisc: 0dp 0dp 256dp 256dp;
-        }
-        @spritesheet hud_bullet {
-            src: /Textures/UIStyle/pirate_cannonball.png;
-            bulletIcon: 0dp 0dp 128dp 128dp;
-        }
-        #fire_btn { decorator: image(fireDisc); }
-        #fire_icon { decorator: image(bulletIcon); }
+        /* 船舵、按钮和设置图标统一由 captain.rcss 提供。 */
         /* 主题图标的 2x 版：default.rcss 的 theme 图集取自 RmlUI-1x.png，勾号只有 16px；
            本作 UI 整体按短边缩到 0.5~0.6，16px 再缩一次就糊成白点（EmptyTest 不缩放，
            所以 1:1 看着清楚）。引擎随包带了 1x/1.25x/1.5x/2x 四套同名图集，这里挂 2x 那套。
@@ -98,19 +57,13 @@
            所以换主题图标要像下面这样另起名字 + 自己写一遍同选择器的规则。 */
         @spritesheet theme2x {
             src: /Textures/RmlUI-2x.png;
-            resolution: 2;
+            resolution: 2x;
             check-mark-2x: 72px 32px 32px 32px;
             close-button-2x: 0px 0px 40px 40px;
         }
         input.checkbox:checked { decorator: image(check-mark-2x); }
-        /* 对话框右上角的关闭叉：主题图集里的 close-button（白色 X，源图 0,0 40x40），垫一枚深木
-           圆底——background-color + border-radius 会被 RmlUi 裁切，可以和 decorator 的 X 叠用。
-           位置压在面板四角的铁角件上（角件占 44dp 见方、角宽 = 源图 110px / resolution 2.5）：
-           白叉在深色角件上才看得见，羊皮纸上是隐形的。div 挂 data-event-click 与 #settings_btn 同一写法。 */
-        .dialog_close { position: absolute; right: 12dp; top: 12dp; width: 32dp; height: 32dp;
-                        background-color: #2a1a10e6; border: 2dp #c9963aff; border-radius: 16dp;
-                        decorator: image(close-button-2x); cursor: pointer; }
-        #fire_icon_big { decorator: image(bulletIcon); }
+        /* 关闭按钮的透明贴图、尺寸与位置由 captain.rcss 统一定义。 */
+        .dialog_close { position: absolute; cursor: pointer; }
         /* 按下态高亮：一张暖金半透明软边圆盘（pirate_press.png），叠在木盾上整块亮起来。
            :active 用不了——#fire_btn 是 pointer-events:none 的纯绘制件，RmlUi 永远不知道
            它被按下；按钮的实际输入由 core/FireButton.lua 直接读，按下态也由 Lua 推回来。 */
@@ -120,6 +73,7 @@
         }
         #fire_press { decorator: image(firePressDisc); }
     </style>
+    <link type="text/rcss" href="captain.rcss"/>
 </head>
 <!-- body 设 pointer-events:none 的缘由：RmlUi 的 Context::OnFocusChange 在被聚焦元素所属文档
      z-index 为默认 auto 时会调 document->PullToFront()，把整文档拉到最上层。于是点“再来一局”/
@@ -132,23 +86,23 @@
     <!-- 左上：波次 + 局内成长（等级/经验条）。主角血、炮塔血都不在这里——各改挂在人物/炮塔
          头顶的世界空间血条（见 game/HpBar.lua + UI/HpBar.rml、UI/TurretHpBar.rml），这里不再留
          第二份显示，免得两个地方各自表达同一条血、不同步时说不清该信谁。 -->
-    <div style="position: absolute; left: 28dp; top: 24dp; width: 300dp;">
+    <div id="wave_card">
         <div class="label">第{{wave}}波</div>
-        <div class="label" style="margin-top: 10dp; font-size: 24dp; color: #ffd24dff;">LV {{level}}</div>
+        <div class="level">LV {{level}}</div>
         <!-- 经验条底色：主题 default.rcss 给 progress 挂的是深木渐变凹槽 decorator（不是
              background-color，只覆盖 background-color 没用），这里按元素覆成深灰。两档取
              38/3c 这种肉眼无差的邻值：照抄主题的 gradient 写法最稳，又不落在退化渐变上。 -->
-        <progress class="horizontal" data-value="xp" style="display: block; margin-top: 4dp; width: 260dp; height: 10dp; decorator: gradient(vertical #383838 #3c3c3c);"/>
-        <div class="label" style="margin-top: 6dp; font-size: 18dp; color: #ffffff99;">{{narrate}}</div>
+        <progress class="horizontal" data-value="xp"/>
     </div>
+    <div id="wave_note">{{narrate}}</div>
 
     <!-- 弹药不再在这里：弹匣剩余与装弹进度统一由主角头顶血条右侧的弹丸 CD 环表达
          （UI/HpBar.rml，环心数字 + 24 段装弹刻度）。左上升级为成长信息栏，只留波次/等级/经验。 -->
 
     <!-- 右上：分数 + combo -->
-    <div style="position: absolute; right: 28dp; top: 24dp; width: 220dp; text-align: right;">
-        <div class="big">{{score}}</div>
-        <div class="label" style="font-size: 30dp; color: #ffd24dff;">{{comboText}}</div>
+    <div id="score_card">
+        <div id="score_value">{{score}}</div>
+        <div id="combo_value">{{comboText}}</div>
     </div>
 
     <!-- 右上角：设置入口。语音与屏幕方向都收进这块面板（原独立语音按钮已并入，2026-11）。
@@ -179,11 +133,11 @@
     <!-- 右下：载具交互按钮，靠 data-if 显隐（登船=靠近船，下船=在船上），见 main.lua/Hud.lua。
          沿右边缘堆在扇形弧外（right36/bottom420）：右下角那块留给
          以角落为圆心的按钮扇形，96dp 的按钮放进去会把弧打断。 -->
-    <div data-if="showBoard" id="board_btn" data-event-click="board" style="position: absolute; right: 36dp; bottom: 420dp; width: 96dp; height: 96dp; text-align: center; pointer-events: auto;">
-        <div style="position: relative; top: 32dp; color: #fff3d6ff; font-size: 30dp; font-weight: bold; font-effect: outline(2dp #1f1209ff);">登船</div>
+    <div data-if="showBoard" id="board_btn" data-event-click="board" style="position: absolute; right: 40dp; bottom: 270dp; width: 180dp; height: 76dp; text-align: center; pointer-events: auto;">
+        <div class="board_label">登船</div>
     </div>
-    <div data-if="showDisembark" id="disembark_btn" data-event-click="disembark" style="position: absolute; right: 36dp; bottom: 420dp; width: 96dp; height: 96dp; text-align: center; pointer-events: auto;">
-        <div style="position: relative; top: 32dp; color: #fff3d6ff; font-size: 30dp; font-weight: bold; font-effect: outline(2dp #1f1209ff);">下船</div>
+    <div data-if="showDisembark" id="disembark_btn" data-event-click="disembark" style="position: absolute; right: 40dp; bottom: 270dp; width: 180dp; height: 76dp; text-align: center; pointer-events: auto;">
+        <div class="board_label">下船</div>
     </div>
 
     <!-- 右下：开火键（仅手动开火时渲染，data-if="showFireButton"）。外圈借摇杆那张软边
@@ -192,13 +146,11 @@
          抬起会收不到，扳机就卡在按下态），本元素 pointer-events:none，只负责画。
          位置在扇形 45° 对角线上（right70/bottom70，半径 170dp），尺寸与将来的技能键同一档；
          几何与 main.lua 的 FIRE_BASE 同步。 -->
-    <div data-if="showFireButton" id="fire_btn" style="position: absolute; right: 70dp; bottom: 70dp; width: 100dp; height: 100dp; pointer-events: none;">
+    <div data-if="showFireButton" id="fire_btn" style="position: absolute; right: 40dp; bottom: 40dp; width: 184dp; height: 184dp; pointer-events: none;">
         <!-- 按下态（data-if="fireButtonHeld"）：高亮盘打底 + 子弹图标由 34dp 放大到 42dp。
              两个元素都只靠 data-if 切换，不碰内联 style 绑定（RCSS 解析不了 {{}}，见文件头）。
              大图标盖在小图标之上，故常态那颗不需要反向绑定。 -->
-        <div data-if="fireButtonHeld" id="fire_press" style="position: absolute; left: 0; top: 0; width: 100dp; height: 100dp;"></div>
-        <div id="fire_icon" style="position: absolute; left: 33dp; top: 33dp; width: 34dp; height: 34dp;"></div>
-        <div data-if="fireButtonHeld" id="fire_icon_big" style="position: absolute; left: 29dp; top: 29dp; width: 42dp; height: 42dp;"></div>
+        <div data-if="fireButtonHeld" id="fire_press" style="position: absolute; left: 0; top: 0; width: 184dp; height: 184dp;"></div>
     </div>
 
     <!-- 左下：虚拟摇杆底环（几何与 Joystick 判定共用，勿单独改）。
@@ -212,10 +164,11 @@
          top:300dp 在横屏下会把按钮推出屏幕外。 -->
     <div id="start_panel" data-if="showStart" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000b3; text-align: center; pointer-events: auto;">
         <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0;">
-            <div class="panel_card" style="position: absolute; left: -320dp; top: -185dp; width: 640dp; padding: 56dp 44dp 60dp 44dp;">
-                <div class="title" style="font-size: 68dp;">海盗防线</div>
-                <div class="ink" style="margin-top: 20dp; font-size: 28dp;">拖动摇杆走位躲海盗，默认自动开火</div>
-                <button class="btn_primary" data-event-click="start" style="margin-top: 44dp; padding: 18dp 64dp; font-size: 32dp;">开始游戏</button>
+            <div class="panel_card" style="position: absolute; left: -300dp; top: -250dp; width: 600dp; padding: 52dp 54dp 56dp;">
+                <div class="captain_crest"></div>
+                <div class="start_title">海盗防线</div>
+                <div class="start_hint">拖动摇杆走位，自动开火</div>
+                <button class="btn_primary start_action" data-event-click="start">开始游戏</button>
             </div>
         </div>
     </div>
@@ -225,9 +178,10 @@
          挤出屏幕（复活/再开/分享/语音四条都在时总高已过 480dp）。 -->
     <div id="end_panel" data-if="gameOver" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000b3; text-align: center; pointer-events: auto;">
         <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0;">
-            <div class="panel_card" style="position: absolute; left: -320dp; top: -258dp; width: 640dp; padding: 56dp 44dp 60dp 44dp;">
-                <div class="title" style="font-size: 60dp;">{{endTitle}}</div>
-                <div class="ink" style="margin-top: 12dp; font-size: 34dp; font-weight: bold;">SCORE {{endScore}}</div>
+            <div class="panel_card" style="position: absolute; left: -300dp; top: 0; transform: translateY(-50%); width: 600dp; padding: 42dp 54dp 46dp;">
+                <div class="end_banner">{{endTitle}}</div>
+                <div class="end_score">{{endScore}}</div>
+                <div class="end_wave">第 {{wave}} 波</div>
                 <!-- 看广告复活（休眠链路）：reviveAvailable 三层全真才亮——败局未用过 + 宿主 SDK 可用
                      + Config.AD.REWARDED_UNIT_ID 非空。当前没广告位时整条不渲染，玩家看不到任何广告痕迹；
                      金色放在“再来一局”之上：败局这一刻是“不甘心”的峰值，续战是首选动作。 -->

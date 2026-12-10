@@ -23,7 +23,7 @@
 @spritesheet panel_pirate
 {
     src: /Textures/UIStyle/pirate_panel.png;
-    resolution: 2.5;
+    resolution: 2.5x;
     pirate_panel_outer: 0dp 0dp 900dp 583dp;
     /* 内框 = (110,110) 起、宽 680 高 363 → 右下角落在 (790,473)，四边各留 110px 的角。 */
     pirate_panel_inner: 110dp 110dp 680dp 363dp;

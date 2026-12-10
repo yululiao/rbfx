@@ -24,12 +24,12 @@
 
 所以解法是在项目样式表里改用 2x 图集重登记同一个图标，见 §4。
 
-## 3. 三条会咬人的规则
+## 3. 四条会咬人的规则
 
 **（a）sprite 矩形是贴图原始像素。**
 `@spritesheet 名字 { 图标: <x> <y> <w> <h> }` 是**图集图片上**的矩形，在 `DecoratorTiled::Tile::CalculateDimensions` 里直接换算成 UV，既不是显示单位，也不乘/除 `resolution`。
 
-`resolution` 只参与 `display_scale = 1 / resolution`，用于图块的**自然尺寸**（`原始尺寸 x dp ratio x display_scale`）——也就是只在元素的宽高是 `auto` 时才起作用。而 `decorator: image(...)` 画进定尺寸元素时是拉伸填满，`resolution` 写多少都不影响你看到的画面。
+`resolution` 参与 `display_scale = 1 / resolution`，用于图块的**自然尺寸**（`原始尺寸 x dp ratio x display_scale`）。`decorator: image(...)` 画进定尺寸元素时是拉伸填满，合法的 `resolution` 值不改变它的显示尺寸；但 **`ninepatch(...)` 即使用于定尺寸元素，也会用它计算边角尺寸**，不能忽略，见（d）。
 
 **后果**：把图标从 1x 图集换到 2x 图集，矩形要**翻倍**。照抄 1x 的矩形会采到隔壁的图标，而且**不报错、没有警告**，症状恰好就是"糊白块"或"画出了别的字符"。坐标见 §5。
 
@@ -38,13 +38,28 @@ decorator 是在样式表解析时就实例化的：`default.rcss` 加载的那�
 
 **（c）`decorator: image(...)` 会拉伸填满元素的 padding box**（默认 `fit: fill`），不保持比例。图标美术做正方形，比例交给元素尺寸控制。
 
+**（d）`resolution` 必须带 `x` 单位，九宫格尤其要检查。**
+
+```css
+resolution: 4x;   /* 正确；2x、2.5x 同样合法 */
+/* resolution: 4; 错误：裸数字无法通过 resolution 解析器 */
+```
+
+缺少单位会产生 `Syntax error parsing property declaration 'resolution: 4;'` 警告。声明不生效，新图集沿用默认倍率 1，九宫格边角就会按过大的自然尺寸绘制。**看到边角异常粗大、中间被挤成窄条、十字形拉伸或明显切片接缝时，先查运行日志和单位，不要直接判定九宫格不可用。**
+
+FireGame 实例：源图左右边角各宽 260px，`4x` 下应各占 65dp；误写为 `4` 后各占 260dp，600dp 宽的面板只剩 80dp 中间区域。高度不足时，引擎还会压缩边角并把中间区域压到零，进一步加剧变形。
+
+排查顺序：确认 `resolution` 带 `x` → 检查 outer/inner 都来自同一图集且坐标是原始像素的 `x y width height`、inner 位于 outer 内 → 检查边角自然尺寸是否适合控件 → 重新运行游戏验证（运行中的 Game View 不会自动刷新）。必要时再调整切片边界或素材，避免把绳结、铆钉等固定装饰切进拉伸区域。
+
+实现依据：`Source/ThirdParty/RmlUi/Source/Core/StyleSheetSpecification.cpp` 的 `PropertyParserNumber(Unit::X)`；`StyleSheetParser.cpp` 的倍率读取；`DecoratorNinePatch.cpp` 的 `scale_raw_to_natural_dimensions` 和边角压缩逻辑。
+
 ## 4. 模板
 
 ```css
 /* 项目自己的样式表，link 在 default.rcss 之后。 */
 @spritesheet theme2x {
     src: /Textures/RmlUI-2x.png;   /* png 和 .xml 都要拷进项目 Data/Textures */
-    resolution: 2;                 /* 自然尺寸 = 原始像素 / 2 */
+    resolution: 2x;                /* 必须带 x 单位；自然尺寸 = 原始像素 / 2 */
     check-mark-2x: 72px 32px 32px 32px;
     radio-dot-2x: 40px 32px 32px 32px;
 }
@@ -97,6 +112,7 @@ $bmp.Dispose()
 
 ## 8. 自查清单
 
+- [ ] `resolution` 使用带 `x` 的值（例如 `2x`、`4x`），运行日志没有相关解析警告；九宫格边角尺寸符合预期。
 - [ ] 画布缩放系数明显小于 1 时，图标取自 2x（或更大）的图集。
 - [ ] 矩形写的是贴图原始像素，不是显示单位。
 - [ ] 覆盖用的 sprite 换了新名字，同选择器的规则在 `default.rcss` 之后重写过。

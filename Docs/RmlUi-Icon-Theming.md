@@ -24,12 +24,12 @@ Applies to any rbfx project whose RmlUi canvas is **scaled** (the `SetScale` cal
 
 The fix is to declare the same icon from the 2x atlas in the project stylesheet — see §4.
 
-## 3. Three rules that bite
+## 3. Four rules that bite
 
 **(a) Sprite rectangles are raw texture pixels.**
 `@spritesheet name { icon: <x> <y> <w> <h> }` is a rectangle **in the atlas image**, converted straight to UVs in `DecoratorTiled::Tile::CalculateDimensions`. It is *not* in display units and is neither multiplied nor divided by `resolution`.
 
-`resolution` only feeds `display_scale = 1 / resolution`, which is used for the *natural* size of a tile (`raw size x dp-ratio x display_scale`) — i.e. only when the element's width/height are `auto`. An icon rendered by `decorator: image(...)` into a fixed-size element is stretched to the element regardless, so the `resolution` value has no effect on what you see there.
+`resolution` feeds `display_scale = 1 / resolution`, which determines the *natural* size of a tile (`raw size x dp-ratio x display_scale`). A fixed-size `decorator: image(...)` stretches to fill its element, so a valid resolution value does not change its displayed size. However, **`ninepatch(...)` uses this value for corner sizes even on fixed-size elements**; see (d).
 
 **Consequence:** to move an icon from the 1x to the 2x atlas, double its rectangle. Copying the 1x rectangle samples a neighbouring icon instead — note this fails **silently**, there is no warning; the symptom is exactly "a blob" or "the wrong glyph". Cache the table in §5.
 
@@ -38,13 +38,28 @@ Decorators are resolved while the stylesheet is parsed: when `default.rcss` is l
 
 **(c) `decorator: image(...)` fills the element's padding box** (default `fit: fill`), so aspect ratio is not preserved and the art is stretched to the box. Keep icon art square and give the element the proportion you want.
 
+**(d) `resolution` requires the `x` unit, especially for nine-patch backgrounds.**
+
+```css
+resolution: 4x;   /* Valid; 2x and 2.5x are also valid. */
+/* resolution: 4; Invalid: the resolution parser rejects a bare number. */
+```
+
+A missing unit produces a `Syntax error parsing property declaration 'resolution: 4;'` warning. The declaration has no effect, leaving a new spritesheet at its default factor of 1. Nine-patch corners then render at an excessive natural size. **If corners look oversized, the center becomes a narrow strip, or cross-shaped stretching and visible slice boundaries appear, check the logs and units before rejecting nine-patch rendering.**
+
+FireGame example: source corners are 260px wide on each side. At `4x` each should occupy 65dp; with invalid `4`, each occupies 260dp, leaving only 80dp of center in a 600dp panel. If the height cannot accommodate the corners, the engine also compresses them and collapses the center to zero.
+
+Check in order: the `x` unit; outer/inner sprites from the same atlas with raw-pixel `x y width height` rectangles and inner contained in outer; suitable natural corner sizes; then restart the game to verify (a running Game View does not auto-reload). Adjust slice boundaries or art if necessary so fixed ornaments such as knots and rivets stay out of stretched regions.
+
+Implementation references: `PropertyParserNumber(Unit::X)` in `Source/ThirdParty/RmlUi/Source/Core/StyleSheetSpecification.cpp`, resolution handling in `StyleSheetParser.cpp`, and `scale_raw_to_natural_dimensions` plus corner compression in `DecoratorNinePatch.cpp`.
+
 ## 4. Template
 
 ```css
 /* Project stylesheet, linked after default.rcss. */
 @spritesheet theme2x {
     src: /Textures/RmlUI-2x.png;   /* copy the png (and .xml) into Data/Textures */
-    resolution: 2;                 /* natural size = raw px / 2 */
+    resolution: 2x;                /* x unit is required; natural size = raw px / 2 */
     check-mark-2x: 72px 32px 32px 32px;
     radio-dot-2x: 40px 32px 32px 32px;
 }
@@ -97,6 +112,7 @@ An empty or off-centre map means the rectangle is wrong.
 
 ## 8. Checklist
 
+- [ ] `resolution` includes `x` (for example `2x` or `4x`), logs contain no related parse warnings, and nine-patch corners have the intended size.
 - [ ] The icon is declared from the 2x (or larger) atlas when the canvas scale is well below 1.
 - [ ] The rectangle is in raw texture pixels, not display units.
 - [ ] The override sprite has a **new** name and its selector rule is restated after `default.rcss`.

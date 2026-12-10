@@ -67,10 +67,10 @@ local STICK_BASE = {
 -- 250dp 上（GameHud.rml 文件头记了角度与外框坐标）。
 -- 判定半径略大于视觉半径（50dp）好按。
 local FIRE_BASE = {
-    right = 70.0,        -- GameHud.rml: #fire_btn 的 right（dp）
-    bottom = 70.0,       --            #fire_btn 的 bottom（dp）
-    size = 100.0,        -- width / height（dp）
-    grab = 66.0,         -- 按住判定半径（dp）
+    right = 40.0,        -- Captain HUD: keep in sync with #fire_btn in GameHud.rml.
+    bottom = 40.0,
+    size = 184.0,
+    grab = 100.0,
 }
 -- 画布像素量（= 基础值 × UI_SCALE），ApplyUIScale 每次缩放变化重算
 local STICK = {}

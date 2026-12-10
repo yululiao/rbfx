@@ -1,0 +1,86 @@
+/* Captain's sailcloth theme. Atlas rectangles are source pixels, not scaled dp.
+   Keep hit geometry in GameHud.rml and main.lua synchronized. */
+@spritesheet captain_panel {
+    src: /Textures/UIStyle/captain_panel.png;
+    resolution: 4x;
+    captain_panel_outer: 0dp 0dp 1536dp 1024dp;
+    captain_panel_inner: 260dp 200dp 1016dp 624dp;
+}
+@spritesheet captain_controls {
+    src: /Textures/UIStyle/captain_atlas.png;
+    resolution: 2x;
+    captain_gold: 14dp 128dp 396dp 158dp;
+    captain_gold_inner: 70dp 168dp 284dp 78dp;
+    captain_teal: 430dp 128dp 396dp 158dp;
+    captain_teal_inner: 486dp 168dp 284dp 78dp;
+    captain_ribbon: 834dp 130dp 420dp 158dp;
+    captain_flag: 8dp 462dp 410dp 264dp;
+    captain_score: 428dp 494dp 399dp 208dp;
+    captain_crest: 865dp 412dp 355dp 350dp;
+    captain_wheel: 0dp 798dp 420dp 427dp;
+    captain_fire: 442dp 824dp 364dp 370dp;
+    captain_gear: 892dp 860dp 300dp 300dp;
+}
+.panel_card { decorator: ninepatch(captain_panel_outer, captain_panel_inner); }
+/* Preserve button corners with nine-slicing. The atlas resolution requires the x unit. */
+button, input.submit, .btn_primary, .btn_secondary, .btn_accent, .btn_neutral, .btn_clear {
+    decorator: ninepatch(captain_teal, captain_teal_inner);
+    background-color: #00000000;
+    border: 0dp;
+    border-radius: 0dp;
+    color: #fff0d2;
+    font-effect: outline(1dp #14272b);
+    cursor: pointer;
+}
+button.btn_primary, button.btn_accent {
+    decorator: ninepatch(captain_gold, captain_gold_inner);
+    color: #35200e;
+    font-effect: none;
+}
+button:hover, button.btn_primary:hover, button.btn_secondary:hover,
+button.btn_accent:hover, button.btn_clear:hover, input.submit:hover {
+    background-color: #00000000;
+    opacity: 0.88;
+}
+button:active, button.btn_primary:active, button.btn_secondary:active,
+button.btn_accent:active, button.btn_clear:active, input.submit:active {
+    background-color: #00000000;
+    opacity: 0.7;
+}
+button:disabled { opacity: 0.45; }
+.title { color: #54291c; font-effect: none; }
+.captain_crest { width: 180dp; height: 178dp; margin: -26dp auto -4dp auto; decorator: image(captain_crest); }
+.start_title { color: #492718; font-weight: bold; font-size: 58dp; }
+.start_hint { color: #654733; font-size: 26dp; margin-top: 14dp; }
+.start_action { width: 360dp; box-sizing: border-box; margin-top: 28dp; padding: 22dp 32dp; font-size: 34dp; }
+.end_banner { decorator: image(captain_ribbon); color: #fff1ce; font-size: 38dp; font-weight: bold; padding: 16dp 32dp 24dp; font-effect: outline(1dp #542116); }
+.end_score { color: #5d211a; font-size: 66dp; font-weight: bold; margin-top: 14dp; }
+.end_wave { color: #68472d; font-size: 24dp; margin-top: 4dp; }
+#wave_card { position: absolute; left: 24dp; top: 20dp; width: 284dp; height: 166dp; box-sizing: border-box; padding: 32dp 26dp 24dp; decorator: image(captain_flag); }
+#wave_card .label { font-size: 28dp; font-weight: bold; color: #fff0d2; }
+#wave_card .level { font-size: 22dp; color: #edd096; margin-top: 8dp; }
+#wave_card progress { display: block; width: 226dp; height: 10dp; margin-top: 8dp; decorator: gradient(vertical #13272f #213943); }
+#wave_card progress fill { decorator: gradient(vertical #52e0d2 #169d9d); }
+#wave_note { position: absolute; left: 40dp; top: 190dp; width: 268dp; color: #fff0d2; font-size: 18dp; font-effect: outline(1dp #13272f); }
+#score_card { position: absolute; right: 24dp; top: 24dp; width: 240dp; text-align: center; }
+#score_value { decorator: image(captain_score); padding: 20dp 20dp; color: #fff0d2; font-size: 42dp; font-weight: bold; }
+#combo_value { decorator: image(captain_ribbon); padding: 10dp 20dp 18dp; color: #ffda79; font-size: 26dp; font-weight: bold; }
+#settings_btn { decorator: image(captain_gear); }
+#stick_ring { decorator: image(captain_wheel); opacity: 0.65; }
+#fire_btn { decorator: image(captain_fire); }
+#fire_press { opacity: 0.35; }
+#board_btn, #disembark_btn { decorator: ninepatch(captain_teal, captain_teal_inner); }
+.board_label { padding-top: 16dp; color: #fff0d2; font-size: 28dp; font-weight: bold; }
+/* The complete close button is baked into an alpha PNG to avoid geometry aliasing. */
+.dialog_close {
+    width: 38.4dp;
+    height: 38.4dp;
+    right: 30dp;
+    top: 26dp;
+    background-color: #00000000;
+    border: 0dp;
+    border-radius: 0dp;
+    decorator: image(/Textures/UIStyle/captain_close.png);
+}
+.dialog_close:hover { opacity: 0.88; }
+.dialog_close:active { opacity: 0.7; }
