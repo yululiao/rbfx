@@ -7,26 +7,27 @@
 -->
 <particleeffect>
     <material name="Materials/ParticleSoft.xml" />
-    <numparticles value="32" />
+    <numparticles value="16" />
     <updateinvisible enable="false" />
     <relative enable="false" />
     <scaled enable="true" />
     <sorted enable="true" />
     <emittertype value="Sphere" />
-    <emittersize value="0.35 0.10 0.35" />
-    <direction min="-0.35 1 -0.35" max="0.35 1 0.35" />
+    <emittersize value="0.65 0.20 0.65" />
+    <direction min="-0.55 1 -0.55" max="0.55 1 0.55" />
     <constantforce value="0 2.2 0" />
     <dampingforce value="1.2" />
     <activetime value="0.30" />
     <inactivetime value="0" />
-    <emissionrate min="70" max="95" />
+    <emissionrate min="34" max="46" />
     <particlesize min="0.45 0.45" max="0.85 0.85" />
-    <timetolive min="1.20" max="2.00" />
+    <timetolive min="1.40" max="1.60" />
     <velocity min="0.8" max="2.0" />
     <rotation min="0" max="360" />
     <rotationspeed min="-25" max="25" />
     <sizedelta add="0.90" mul="1.0" />
-    <colorfade color="0.16 0.15 0.14 0.55" time="0" />
-    <colorfade color="0.32 0.30 0.28 0.35" time="0.45" />
-    <colorfade color="0.55 0.55 0.56 0" time="2.00" />
+    <colorfade color="0.24 0.23 0.22 0" time="0" />
+    <colorfade color="0.28 0.27 0.25 0.24" time="0.08" />
+    <colorfade color="0.40 0.38 0.35 0.12" time="0.55" />
+    <colorfade color="0.55 0.55 0.56 0" time="1.35" />
 </particleeffect>

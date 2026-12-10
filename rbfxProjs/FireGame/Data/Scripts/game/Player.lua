@@ -203,7 +203,7 @@ function Player.Build(scene, spot, playerBoat, aspect)
     self.scene = scene
     self.boatNode = playerBoat                  -- 玩家专属船节点（Coast 建，main 传入）
     self.inBoat = false                         -- 载具状态：false=步行，true=驾船（摇杆驱动船，人照常持枪射击）
-    self.boatYaw = 0.0                          -- 船航向（弧度），0=朝海(-z)
+    self.boatYaw = math.pi                          -- 船航向（弧度），0=朝海(-z)
 
     self:SetAnimState("idle")                   -- 进游戏默认待机
     self:UpdateCamera(0.0)
@@ -285,10 +285,9 @@ function Player:Move(stickX, stickY, dt)
             local d = angDiff(self.boatYaw, math.atan(dirX, -dirZ))
             self.boatYaw = self.boatYaw + clamp(d, -step, step)
         end
-        -- 船体底模船头朝 +z，与航行方向一致，Config.BOAT_YAW 现在就是 0（旧值 180 是 z 镜像
-        -- 时代的补偿，见 Config 文件头）。boatYaw=0 时旋转回落到 Config.BOAT_YAW，与出生姿态
-        -- 连续（不突跳）。
-        self.boatNode:SetRotation(Quaternion(Config.BOAT_YAW - math.deg(self.boatYaw), Vector3.UP))
+        -- Heading zero means -Z, while the hull model faces +Z.
+        -- Initial heading pi preserves the docked BOAT_YAW rotation.
+        self.boatNode:SetRotation(Quaternion(Config.BOAT_YAW + 180.0 - math.deg(self.boatYaw), Vector3.UP))
         return
     end
 
@@ -491,16 +490,11 @@ function Player:IsNearBoat()
     return (dx * dx + dz * dz) < Config.BOAT_INTERACT_DIST * Config.BOAT_INTERACT_DIST
 end
 
---- 人物当前世界朝向（弧度，atan(dx,-dz) 系）：开火转身/扭转对目标时的基准。
---- 步行 = nodeYaw；船上 = 船航向 + 人物局部航向 - 节点旋转里的常数偏置。
---- 必须折算这些偏置：船节点旋转 = BOAT_YAW - deg(boatYaw)，人物局部再叠加
---- MODEL_FORWARD_YAW - deg(nodeYaw)，世界旋转合计 BOAT_YAW + MODEL_FORWARD_YAW
---- - deg(boatYaw+nodeYaw)；而步行系约定“yaw w ↔ 旋转 -deg(w)”，两边相差的就是这两个
---- 常数——目标方向 aimYaw_ 是不带常数的纯世界角，差分不消去，漏折算时人物恒差那个角度，
---- 枪口背对目标。
+-- Logical world heading: local character heading minus the hull rotation.
+-- MODEL_FORWARD_YAW already defines the character's zero heading on land.
 function Player:GetWorldYaw()
     if self.inBoat then
-        return self.boatYaw + self.nodeYaw - math.rad(Config.BOAT_YAW + Config.MODEL_FORWARD_YAW)
+        return self.boatYaw + self.nodeYaw - math.rad(Config.BOAT_YAW + 180.0)
     end
     return self.nodeYaw
 end
@@ -619,9 +613,9 @@ function Player:GetMuzzleWorld()
     if sp then
         return sp:GetWorldPosition()
     end
-    local yaw = self.nodeYaw + self.aimTwist_
+    local yaw = self:GetWorldYaw() + self.aimTwist_
     local f = Vector3(math.sin(yaw), 0.0, -math.cos(yaw))
-    return self.spot + Vector3(0.0, 1.30, 0.0) + f * 0.7
+    return self.node:GetWorldPosition() + Vector3(0.0, 1.30, 0.0) + f * 0.7
 end
 
 ---@return Vector3 当前水平朝向（单位向量，y=0）

@@ -63,16 +63,24 @@ button:disabled { opacity: 0.45; }
 .end_banner { decorator: image(captain_ribbon); color: #fff1ce; font-size: 38dp; font-weight: bold; padding: 16dp 32dp 24dp; font-effect: outline(1dp #542116); }
 .end_score { color: #5d211a; font-size: 66dp; font-weight: bold; margin-top: 14dp; }
 .end_wave { color: #68472d; font-size: 24dp; margin-top: 4dp; }
-#wave_card { position: absolute; left: 24dp; top: 20dp; width: 284dp; height: 166dp; box-sizing: border-box; padding: 32dp 26dp 24dp; decorator: image(captain_flag); }
-#wave_card .label { font-size: 28dp; font-weight: bold; color: #fff0d2; }
+#wave_card { position: absolute; left: 24dp; top: 80dp; width: 284dp; height: 166dp; box-sizing: border-box; padding: 32dp 26dp 24dp; decorator: image(captain_flag); }
+#wave_card .label { position: relative; top: 12dp; font-size: 28dp; font-weight: bold; color: #fff0d2; text-align: center; }
 #wave_card .level { font-size: 22dp; color: #edd096; margin-top: 8dp; }
 #wave_card progress { display: block; width: 226dp; height: 10dp; margin-top: 8dp; decorator: gradient(vertical #13272f #213943); }
 #wave_card progress fill { decorator: gradient(vertical #52e0d2 #169d9d); }
-#wave_note { position: absolute; left: 40dp; top: 190dp; width: 268dp; color: #fff0d2; font-size: 18dp; font-effect: outline(1dp #13272f); }
-#score_card { position: absolute; right: 24dp; top: 24dp; width: 240dp; text-align: center; }
+#wave_note { position: absolute; left: 40dp; top: 250dp; width: 268dp; color: #fff0d2; font-size: 18dp; font-effect: outline(1dp #13272f); }
+#score_card { position: absolute; right: 24dp; top: 174dp; width: 240dp; text-align: center; }
 #score_value { decorator: image(captain_score); padding: 20dp 20dp; color: #fff0d2; font-size: 42dp; font-weight: bold; }
 #combo_value { decorator: image(captain_ribbon); padding: 10dp 20dp 18dp; color: #ffda79; font-size: 26dp; font-weight: bold; }
-#settings_btn { decorator: image(captain_gear); }
+/* Top-right HUD offset: portrait +150dp, landscape +90dp. */
+#settings_btn { top: 342dp; decorator: image(captain_gear); }
+@media (orientation: landscape) {
+    /* Top-left HUD offset: portrait +60dp, landscape +10dp. */
+    #wave_card { top: 30dp; }
+    #wave_note { top: 200dp; }
+    #score_card { top: 114dp; }
+    #settings_btn { top: 282dp; }
+}
 #stick_ring { decorator: image(captain_wheel); opacity: 0.65; }
 #fire_btn { decorator: image(captain_fire); }
 #fire_press { opacity: 0.35; }

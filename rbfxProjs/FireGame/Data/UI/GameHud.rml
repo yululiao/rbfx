@@ -109,7 +109,7 @@
          data-if="settingsAvailable"：宿主既没有录音通路也没有切屏 API 时（编辑器/桌面）
          整块不渲染——与旧语音按钮同一处理，不给点了没反应的假入口。
          尺寸缩到原来的一半（44dp）：真机上大图标会和右上角系统图标叠在一起；同时下移一档。 -->
-    <div data-if="settingsAvailable" id="settings_btn" data-event-click="settings_open" style="position: absolute; right: 28dp; top: 192dp; width: 44dp; height: 44dp; pointer-events: auto;"></div>
+    <div data-if="settingsAvailable" id="settings_btn" data-event-click="settings_open" style="position: absolute; right: 28dp; width: 44dp; height: 44dp; pointer-events: auto;"></div>
 
     <!-- 准星已移除：改为王者式自动吸附开火（见 Shooting.lua），命中确认靠下面的 hitmarker。 -->
 

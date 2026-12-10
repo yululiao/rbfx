@@ -157,12 +157,30 @@ function Shooting:FireAt(unit, targetPos)
     self.cooldown = Config.FIRE_COOLDOWN
     self.player:SetAimTarget(targetPos)
     self.player:PlayShoot()
-    self.audio:Play("shot")
-    local muzzle = self.player:NextGunPos()   -- 一律枪口，人与站在地面时一致
-    self.fx:Muzzle(muzzle)
+    self.pendingShots = self.pendingShots or {}
+    self.pendingShots[#self.pendingShots + 1] = Vector3(targetPos.x, targetPos.y, targetPos.z)
     if self.hud and self.hud.SetAmmo then
         self.hud:SetAmmo(self.ammo)
     end
+    if self.ammo <= 0 then
+        self:StartReload()
+    end
+end
+
+-- Emit after animation and gun IK; move new bullets on the next update.
+function Shooting:FlushPendingShots()
+    local pending = self.pendingShots
+    self.pendingShots = nil
+    if not pending or self.player.dying then return end
+    for _, targetPos in ipairs(pending) do
+        self:EmitShot(targetPos)
+    end
+end
+
+function Shooting:EmitShot(targetPos)
+    self.audio:Play("shot")
+    local muzzle = self.player:NextGunPos()   -- 一律枪口，人与站在地面时一致
+    self.fx:Muzzle(muzzle)
 
     -- 扇形喷出 pellets 颗（一次扳机只扣 1 发弹药）。单发时沿锁定方向直射（与旧手感
     -- 一致）；多发时以锁定方向为中心、在 SCATTER_SPREAD_DEG 张角内左右均匀铺开，
@@ -210,9 +228,6 @@ function Shooting:FireAt(unit, targetPos)
         })
     end
 
-    if self.ammo <= 0 then
-        self:StartReload()
-    end
 end
 
 --- 子弹飞行与扫掠命中。子弹每帧沿方向推进后，检查航道上是否有未命中过的敌人进入
@@ -292,6 +307,7 @@ end
 --- 新一局：补满弹药、清装弹、清理残留子弹。开火方式跨局保留（玩家在设置里选过就
 --- 一直是那个），只清按住态。
 function Shooting:Reset()
+    self.pendingShots = nil
     self.ammo = Config.MAG_SIZE
     self.reloading = false
     self.reloadT = 0.0

@@ -832,6 +832,7 @@ end)
 SubscribeToEvent("SceneDrawableUpdateFinished", function(_data)
     if player then
         player:ApplyAim()
+        if shooting then shooting:FlushPendingShots() end
     end
 end)
 
