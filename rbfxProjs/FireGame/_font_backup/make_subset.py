@@ -1,4 +1,4 @@
-import os, sys, glob
+import os, sys, glob, html
 sys.stdout.reconfigure(encoding="utf-8")
 from fontTools import subset
 
@@ -23,8 +23,12 @@ for pattern in ("Scripts/**/*.lua", "UI/**/*.rml", "UI/**/*.rcss", "UI/**/*.xml"
     src += glob.glob(os.path.join(proj, "Data", pattern), recursive=True)
 for path in src:
     with open(path, "r", encoding="utf-8", errors="ignore") as fh:
-        chars.update(fh.read())
-chars = {c for c in chars if (not c.isspace() or c == " ") and c.isprintable()}
+        source = fh.read()
+        chars.update(source)
+        if path.endswith((".rml", ".xml")):
+            chars.update(html.unescape(source))
+# Keep non-breaking space from &nbsp; even though Python treats it as whitespace.
+chars = {c for c in chars if c in (" ", "\u00a0") or (not c.isspace() and c.isprintable())}
 text = "".join(sorted(chars))
 print("scanned files:", len(src), "| unique chars:", len(chars))
 
@@ -49,3 +53,5 @@ cmap = TTFont(target).getBestCmap()
 missing = sorted({c for c in text if ord(c) not in cmap})
 print("new font:", os.path.getsize(target), "bytes,", len(cmap), "glyphs")
 print("missing after re-subset:", ("".join(missing) if missing else "none"))
+if missing:
+    raise SystemExit("Subset verification failed: missing characters")
