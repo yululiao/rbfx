@@ -9,10 +9,6 @@
 @spritesheet captain_controls {
     src: /Textures/UIStyle/captain_atlas.png;
     resolution: 2x;
-    captain_gold: 14dp 128dp 396dp 158dp;
-    captain_gold_inner: 70dp 168dp 284dp 78dp;
-    captain_teal: 430dp 128dp 396dp 158dp;
-    captain_teal_inner: 486dp 168dp 284dp 78dp;
     captain_ribbon: 834dp 130dp 420dp 158dp;
     captain_flag: 8dp 462dp 410dp 264dp;
     captain_score: 428dp 494dp 399dp 208dp;
@@ -20,6 +16,17 @@
     captain_wheel: 0dp 798dp 420dp 427dp;
     captain_fire: 442dp 824dp 364dp 370dp;
     captain_gear: 892dp 860dp 300dp 300dp;
+}
+/* Keep the complete corner rivets outside the stretchable center.
+   Buttons use 3x independently of the other controls: the fixed top/bottom
+   patches occupy 36.7dp together, leaving room in the compact dialog buttons. */
+@spritesheet captain_buttons {
+    src: /Textures/UIStyle/captain_atlas.png;
+    resolution: 3x;
+    captain_gold: 14dp 128dp 396dp 158dp;
+    captain_gold_inner: 74dp 184dp 276dp 48dp;
+    captain_teal: 430dp 128dp 396dp 158dp;
+    captain_teal_inner: 490dp 184dp 276dp 48dp;
 }
 .panel_card { decorator: ninepatch(captain_panel_outer, captain_panel_inner); }
 /* Preserve button corners with nine-slicing. The atlas resolution requires the x unit. */

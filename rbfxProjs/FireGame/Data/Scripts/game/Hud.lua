@@ -38,6 +38,7 @@ function Hud.Build(scene, handlers)
 
     -- 数据（getter 读这些；MarkDirty 通知刷新）
     self.score = 0
+    self.stickTransform = "translate(0px, 0px)"
     self.wave = 1
     self.combo = 0
     self.ammo = Config.MAG_SIZE   -- 弹丸数不再进 HUD 屏幕文档，只镜像给主角头顶血条右侧那圈环心数字
@@ -115,6 +116,7 @@ function Hud.Build(scene, handlers)
     comp:SetHandlers({
         onInit = function(w)
             self.w = w
+            w:BindReadonlyProperty("stickTransform", function() return self.stickTransform end)
             w:BindReadonlyProperty("score", function() return self.score end)
             w:BindReadonlyProperty("wave", function() return self.wave end)
             w:BindReadonlyProperty("endScore", function() return self.endScore end)
@@ -276,6 +278,15 @@ function Hud:Dirty(name)
     if self.w then
         self.w:MarkDirty(name)
     end
+end
+
+-- The cap shares the HUD document with its ring, so focus cannot reorder them.
+-- Offsets are canvas pixels, already scaled by main.lua.
+function Hud:SetStickOffset(x, y)
+    local transform = string.format("translate(%.3fpx, %.3fpx)", x, y)
+    if self.stickTransform == transform then return end
+    self.stickTransform = transform
+    self:Dirty("stickTransform")
 end
 
 function Hud:SetScore(v)

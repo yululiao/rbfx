@@ -45,6 +45,14 @@ function Joystick:New(config)
     return self
 end
 
+-- Optional activation rectangle in canvas pixels. Existing pointers remain
+-- captured outside this rectangle until released.
+function Joystick:SetGrabRect(left, top, right, bottom)
+    local r = self.grabRect_ or {}
+    r.left, r.top, r.right, r.bottom = left, top, right, bottom
+    self.grabRect_ = r
+end
+
 --- 环心随画布宽高比重定位（底锚元素必须跟着走，否则判定的圆和画出来的圆错位）。
 ---@param cx number
 ---@param cy number
@@ -68,6 +76,10 @@ end
 ---@param dy number 画布像素 Y
 ---@return boolean
 function Joystick:InGrabArea(dx, dy)
+    if self.grabRect_ then
+        local r = self.grabRect_
+        return dx >= r.left and dx < r.right and dy >= r.top and dy < r.bottom
+    end
     local ox = dx - self.cx_
     local oy = dy - self.cy_
     return math.sqrt(ox * ox + oy * oy) <= self.grab_

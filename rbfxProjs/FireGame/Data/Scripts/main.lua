@@ -58,7 +58,6 @@ local STICK_BASE = {
     inset = 40.0,        -- GameHud.rml: #stick_ring 的 left / bottom（dp）
     size = 224.0,        -- width / height（dp；半径 112 = 行程 64 + 帽半宽 48，满偏时帽外缘恰贴环边）
     travel = 64.0,       -- 帽行程（dp）：40dp 在真机只有 22px，轻碰即满偏没量程；64dp≈36px
-    knobHalf = 48.0,     -- Knob.rml 是 96x96（dp）
     grab = 260.0,        -- 起手判定半径（dp）：浮动原点式，放宽到覆盖整块左下移动区，好按
 }
 -- 开火键几何的基础 dp 值：与 GameHud.rml 的 #fire_btn 同一套。
@@ -80,7 +79,6 @@ local function ApplyUIScale(scale)
     STICK.inset = STICK_BASE.inset * scale
     STICK.size = STICK_BASE.size * scale
     STICK.travel = STICK_BASE.travel * scale
-    STICK.knobHalf = STICK_BASE.knobHalf * scale
     STICK.grab = STICK_BASE.grab * scale
     STICK.cx = STICK.inset + STICK.size * 0.5
     FIRE.right = FIRE_BASE.right * scale
@@ -148,7 +146,7 @@ local canvasAspect = (canvasH > 0.0) and (canvasW / canvasH) or nil
 -- 装配
 ----------------------------------------------------------------------
 -- 先声明，RestartGame / 回调是闭包，运行时才解引用这些 upvalue
-local coast, player, fx, audio, hud, enemy, waves, shooting, juice, knob, joystick, fireButton, grow, dog, camDebug, hpBar, turrets, turretBars, voice, sidebar, orientation
+local coast, player, fx, audio, hud, enemy, waves, shooting, juice, joystick, fireButton, grow, dog, camDebug, hpBar, turrets, turretBars, voice, sidebar, orientation
 -- 激励视频复活链路两状态：ad_showing=广告在途（世界 dt 压 0、吞摇杆，结果事件结算时清）；
 -- reviveAdEnabled=链路总开关（宿主 SDK 可用 + Config.AD.REWARDED_UNIT_ID 非空，Build 后定值）。
 -- 休眠语义：没配广告位时恒 false，结算面板根本不出现复活按钮，玩家看不到任何广告痕迹。
@@ -538,15 +536,11 @@ grow = Grow.Build({
     end,
 })
 
--- 摇杆帽：单独一份文档，元素级样式 Lua 改不了，只能用文档级 SetPosition。
--- 注意：SetPosition 实质是写文档根元素的 left/top，所以 Knob.rml 的 body 必须带
--- position: absolute；static 下 left/top 会被布局直接忽略（每帧 SetPosition 静默失效，帽不跟手）。
--- 左摇杆驱动主角走位（见下方 player:Move）；该区域的触摸不参与射击锁定，所以拖它只动人不转视角。
-knob = scene:CreateComponent("RmlUIComponent")
-knob:SetResource("UI/Knob.rml")
+-- The joystick cap is part of GameHud.rml; Hud updates its visual offset.
 
 local stickCx, stickCy = StickCenter(canvasH)
 joystick = Joystick:New({ cx = stickCx, cy = stickCy, radius = STICK.travel, grab = STICK.grab })
+joystick:SetGrabRect(0, canvasH * 0.5, canvasW * 0.5, canvasH)
 
 -- 开火键：同样的“视觉在 rml / 判定在 Lua”分工，只回答扳机按着没有。
 -- 单指不够用：手动模式下走位与开火必须能同时进行（两根手指），所以两个控件各自锁
@@ -699,6 +693,7 @@ SubscribeToEvent("Update", function(data)
             end
         end
         joystick:SetCenter(StickCenter(ch))
+        joystick:SetGrabRect(0, ch * 0.5, cw * 0.5, ch)
         fireButton:SetCenter(FireCenter(cw, ch))
     end
 
@@ -794,12 +789,8 @@ SubscribeToEvent("Update", function(data)
 
     hud:Update(dt)
 
-    -- 摇杆帽回写：锚在固定外环中心，只按偏转量在行程内偏移。GetVector 幅值已钳 ≤1，故帽始终
-    -- 贴在外环附近、不再跟着手指拖到屏幕任意处（用未取反的 stickX 保证与手指同向）。
-    -- SetPosition 写的是帽文档左上角的画布像素，减半宽让圆心落在“环心 + 偏转量*行程”上。
-    local ccx, ccy = StickCenter(canvasH)
-    knob:SetPosition(Vector2(ccx + stickX * STICK.travel - STICK.knobHalf,
-        ccy + stickY * STICK.travel - STICK.knobHalf))
+    -- Keep ring and cap in the same document; offsets use scaled canvas pixels.
+    hud:SetStickOffset(stickX * STICK.travel, stickY * STICK.travel)
 
     -- 性能诊断（Config.PERF_OVERLAY 开启时）：每 3 秒一次。drawcalls/tris 是引擎设备级真值
     -- （上一帧提交量），pirates/boats 是当前存活同屏数——同时喂给屏幕 Overlay 与日志。

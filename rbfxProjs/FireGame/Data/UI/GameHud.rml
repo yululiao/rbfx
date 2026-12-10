@@ -153,10 +153,11 @@
         <div data-if="fireButtonHeld" id="fire_press" style="position: absolute; left: 0; top: 0; width: 184dp; height: 184dp;"></div>
     </div>
 
-    <!-- 左下：虚拟摇杆底环（几何与 Joystick 判定共用，勿单独改）。
-         会动的只有 Knob.rml 那颗帽（Lua 逐帧 SetPosition）。这里原先套过一个深色内圆，
-         看起来像帽却永远不动，极易被误认为“帽不跟手”，已移除。 -->
+    <!-- Same-document siblings: cap follows ring, modal overlays follow both.
+         Center = 40 + 224/2 = 152dp; cap origin = 152 - 96/2 = 104dp.
+         Keep separate from the ring element so its opacity does not fade the cap. -->
     <div id="stick_ring" style="position: absolute; left: 40dp; bottom: 40dp; width: 224dp; height: 224dp;"></div>
+    <div id="stick_knob" data-style-transform="stickTransform" style="position: absolute; left: 104dp; bottom: 104dp; width: 96dp; height: 96dp; pointer-events: none; decorator: image(/Textures/UIStyle/pirate_knob.png);"></div>
 
     <!-- 开始画面：会话首次进入时盖住战场（背景=战场实景+半透明遮罩，不占包体）。
          点击“开始”才放行波间倒计时（main.lua 据此把世界 dt 压成 0）；重开不再出现。
