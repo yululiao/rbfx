@@ -27,7 +27,7 @@ endif ()
 include (../ThirdParty/catch2/Catch.cmake)
 
 file (GLOB_RECURSE TEST_SOURCE_CODE CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" *.cpp *.h)
-list (REMOVE_ITEM TEST_SOURCE_CODE MainDll.cpp MainExe.cpp)
+list (REMOVE_ITEM TEST_SOURCE_CODE MainDll.cpp MainExe.cpp Editor/EngineArtifactCache.cpp)
 
 # Group source code in VS solution
 group_sources()

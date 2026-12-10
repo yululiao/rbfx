@@ -335,7 +335,7 @@ bool MinigameRuntimeStep::StageWasmSubpackage(const ea::string& bin, const ea::s
         return false;
     }
 
-    const ea::string source = bin + MinigameHostName + ".js";
+    const ea::string source = owner_.GetEngineArtifactDir() + MinigameHostName + ".js";
     const ea::string artifact = destination + MinigameHostName + ".js";
     if (!fs->FileExists(source))
     {
@@ -355,7 +355,7 @@ bool MinigameRuntimeStep::CompressWasmModule(const ea::string& bin, const ea::st
     ea::string& message)
 {
     auto* fs = owner_.context()->GetSubsystem<FileSystem>();
-    const ea::string source = bin + MinigameHostName + ".wasm";
+    const ea::string source = owner_.GetEngineArtifactDir() + MinigameHostName + ".wasm";
     if (!fs->FileExists(source))
     {
         message = Format("'{}' is not there to be compressed.", source);

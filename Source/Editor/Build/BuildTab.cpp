@@ -458,13 +458,17 @@ void BuildTab::RenderEngineModuleOptions(BuildPlatformData& platform)
     }
 
     if (disabledCount == 0)
-        ui::TextWrapped("Everything is compiled into the wasm module. Unchecking a subsystem makes "
-            "the next build reconfigure and recompile the engine build tree, which then produces a "
-            "module without it.");
+        ui::TextWrapped("All listed subsystems are selected for the wasm module.");
     else
-        ui::TextWrapped(ICON_FA_TRIANGLE_EXCLAMATION " %u of %u subsystems are left out of the "
-            "engine; the next build reconfigures and recompiles it.",
+        ui::TextWrapped(ICON_FA_TRIANGLE_EXCLAMATION " %u of %u subsystems are left out of the engine.",
             disabledCount, static_cast<unsigned>(modules.size()));
+    if (!platform.IsMinigame())
+        ui::TextWrapped("Changing the selection reconfigures and recompiles the engine on the next build.");
+
+    if (platform.IsMinigame())
+        ui::TextWrapped("Previously built module configurations are cached across projects. "
+            "Do not compile reuses a matching snapshot; a new configuration compiles once. "
+            "Use Incremental or Rebuild after changing engine sources to refresh the snapshot.");
 
     for (const EngineModuleInfo& module : modules)
     {

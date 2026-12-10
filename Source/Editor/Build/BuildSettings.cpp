@@ -441,7 +441,8 @@ ea::string BuildSettings::FindTool(const BuildPlatformData& platform, const ea::
     return EMPTY_STRING;
 }
 
-bool BuildSettings::Validate(const BuildPlatformData& platform, ea::vector<ea::string>& errors) const
+bool BuildSettings::Validate(const BuildPlatformData& platform, ea::vector<ea::string>& errors,
+    const ea::string& engineArtifactDir) const
 {
     auto* fs = GetSubsystem<FileSystem>();
     errors.clear();
@@ -486,7 +487,7 @@ bool BuildSettings::Validate(const BuildPlatformData& platform, ea::vector<ea::s
         {
             // The web host is one html page plus its script and binary sidecars, produced by the
             // emscripten engine build into the engine binary directory.
-            const ea::string bin = RemoveTrailingSlash(platform.engineBin_);
+            const ea::string bin = RemoveTrailingSlash(engineArtifactDir.empty() ? platform.engineBin_ : engineArtifactDir);
             const char* buildCommand = "cmake --build web --target LuaGamePlayer";
             const char* const webArtifacts[] = {"/LuaGamePlayer.html", "/LuaGamePlayer.js", "/LuaGamePlayer.wasm"};
             for (const char* artifact : webArtifacts)

@@ -146,6 +146,10 @@ public:
     /// module of GetEngineModules(). Unlike CollectFeatureReconfigure this reads no cache: it is
     /// what a from-scratch configure is fed with, before a tree exists to disagree with.
     void CollectEngineModuleDefines(ea::vector<ea::string>& defines) const;
+    /// Only the compiled JS/wasm pair may come from a snapshot. Build trees, tools and
+    /// bootstrap scripts continue to resolve from the configured engine directory.
+    ea::string GetEngineArtifactDir() const;
+    void SetEngineArtifactDir(const ea::string& dir) { engineArtifactDir_ = dir; }
     ///@}
 
     // --- Platform differences. The base answers with the desktop behaviour; subclasses override.
@@ -244,6 +248,7 @@ protected:
     ea::string resourceDir_;
     /// Temporary tree the staged resources are assembled in before they are exported.
     ea::string stagingDir_;
+    ea::string engineArtifactDir_;
 
     ea::vector<ea::unique_ptr<BuildStep>> plan_;
     /// Index of the step being executed within the plan.

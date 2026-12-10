@@ -112,6 +112,7 @@ bool BuildPlatform::StartBuild(const ea::string& platformName, const ea::string&
     platformName_ = platformName;
     onDone_ = ea::move(onDone);
     errors_.clear();
+    engineArtifactDir_.clear();
     cancelRequested_ = false;
     pendingRequest_ = 0;
     processFinished_ = false;
@@ -368,6 +369,11 @@ void BuildPlatform::CleanupStaging()
     if (!fs->RemoveDir(stagingDir_, true))
         URHO3D_LOGWARNING("[Build] Left temporary files behind in '{}'", stagingDir_);
     stagingDir_.clear();
+}
+
+ea::string BuildPlatform::GetEngineArtifactDir() const
+{
+    return NormalizeDir(engineArtifactDir_.empty() ? platform_->engineBin_ : engineArtifactDir_);
 }
 
 void BuildPlatform::CollectEngineModuleDefines(ea::vector<ea::string>& defines) const

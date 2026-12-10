@@ -125,6 +125,9 @@ private:
     /// Continuation after the compile: prove it actually produced the host artifacts before the rest
     /// of the plan starts relying on them.
     bool Finalize(ea::string& message);
+    ea::string CacheSignature(const ea::string& tree, bool requested) const;
+    bool SaveArtifacts(const ea::string& tree, bool requested, ea::string& message);
+    bool MarkBuildPending(const ea::string& tree, ea::string& message);
 };
 
 /// What ended up where, and how long it took. Reads the output tree back so the numbers describe the

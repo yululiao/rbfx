@@ -284,7 +284,7 @@ bool ValidateStep::Run(ea::string& message)
     ea::vector<ea::string>& errors = owner_.errors();
 
     errors.clear();
-    settings->Validate(*platform, errors);
+    settings->Validate(*platform, errors, owner_.GetEngineArtifactDir());
 
     // Two facts a platform cannot speak for, because they are about the project rather than about
     // the toolchain: that there is a data tree at all, and that it names an entry point. Without
@@ -315,6 +315,7 @@ bool ValidateStep::Run(ea::string& message)
             RemoveTrailingSlash(ForwardSlashes(project->GetProjectPath())),
             RemoveTrailingSlash(ForwardSlashes(platform->engineData_)),
             RemoveTrailingSlash(ForwardSlashes(platform->engineBin_)),
+            RemoveTrailingSlash(owner_.GetEngineArtifactDir()),
         };
         for (const ea::string& protectedDir : protectedDirs)
         {

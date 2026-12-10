@@ -271,7 +271,8 @@ public:
 
     /// Every reason the platform cannot be built right now, one string each. Collects all of them:
     /// a user who is missing three things should not have to run the check three times.
-    bool Validate(const BuildPlatformData& platform, ea::vector<ea::string>& errors) const;
+    bool Validate(const BuildPlatformData& platform, ea::vector<ea::string>& errors,
+        const ea::string& engineArtifactDir = EMPTY_STRING) const;
 
     /// Locate an offline build tool by name, looking in the platform's engine binary directory
     /// first and next to the editor second. Returns an empty string when it is nowhere to be found.

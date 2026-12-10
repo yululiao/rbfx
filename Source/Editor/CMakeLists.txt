@@ -91,3 +91,10 @@ install (DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Tools
     FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
 )
+
+# Packaging cache tests need the editor build pipeline, but no editor window or emsdk.
+if (URHO3D_TESTING)
+    add_executable(EngineArtifactCacheTests ../Tests/Editor/EngineArtifactCache.cpp)
+    target_link_libraries(EngineArtifactCacheTests PRIVATE EditorLibrary ${EDITOR_ASSETIMPORTER_LINK} catch2)
+    add_test(NAME EngineArtifactCacheTests COMMAND EngineArtifactCacheTests)
+endif ()
