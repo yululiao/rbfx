@@ -3,5 +3,6 @@
     <shader vsdefines="WET_SAND" psdefines="WET_SAND" />
     <parameter name="MatDiffColor" value="0.40 0.32 0.18 0.28" />
     <cull value="none" />
-    <renderorder value="129" />
+    <!-- Above the other ground layers, but before alpha-blended pirates (order 128). -->
+    <renderorder value="127" />
 </material>
