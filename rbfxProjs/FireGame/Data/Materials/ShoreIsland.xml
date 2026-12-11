@@ -2,7 +2,7 @@
     <texture slot="Albedo" name="Textures/ShoreDistance.png" />
     <technique name="Techniques/FireSand.xml" />
     <!-- Draw the transparent island edge between shallow water and wet sand, before pirates. -->
-    <renderorder value="126" />
+    <renderorder value="125" />
     <shader vsdefines="PBR IGNOREVERTEXCOLOR" psdefines="PBR IGNOREVERTEXCOLOR" />
     <parameter name="MatDiffColor" value="0.86 0.78 0.56 1" />
     <parameter name="Roughness" value="0.95" />

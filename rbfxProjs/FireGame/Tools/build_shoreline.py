@@ -93,6 +93,7 @@ while remaining:
     remaining.difference_update(loop)
     loops.append([points[k] for k in loop])
 points={};normals={};edges=set()
+foam_contours=[]
 for loop in loops:
     lengths=[math.hypot(c[0]-a[0],c[2]-a[2]) for a,c in zip(loop,loop[1:]+loop[:1])]
     total=sum(lengths)
@@ -106,6 +107,7 @@ for loop in loops:
         sample.append((a[0]+t*(c[0]-a[0]),sea,a[2]+t*(c[2]-a[2])))
     area=sum(a[0]*c[2]-c[0]*a[2] for a,c in zip(sample,sample[1:]+sample[:1]))
     sign=1 if area>0 else -1
+    foam_contours.append(sample)
     for i,p in enumerate(sample):
         a,c=sample[(i-2)%count],sample[(i+2)%count]
         nx,nz=sign*(c[2]-a[2]),-sign*(c[0]-a[0]);length=math.hypot(nx,nz)
@@ -136,6 +138,30 @@ def save_model(name,vertices,indices):
     put('6f',*[min(p[k] for p in vertices) for k in range(3)],*[max(p[k] for p in vertices) for k in range(3)])
     put('3f',0,sea,0)
     path=data/'Models/Shoreline'/name; path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(out)
+
+# The gameplay camera looks toward -Z. Only the front landing coast needs foam;
+# omit the rear of the island instead of drawing a full transparent ring.
+front_z=float(re.search(r'Config\.DEFENSE_Z\s*=\s*(-?[\d.]+)', config).group(1))
+vertices=[];indices=[]
+for contour in foam_contours:
+    distance=0.0
+    for a,b in zip(contour,contour[1:]+contour[:1]):
+        length=math.hypot(b[0]-a[0],b[2]-a[2])
+        na,nb=normals[key(a)],normals[key(b)]
+        if max(a[2],b[2]) < front_z and max(na[1],nb[1]) < 0.15:
+            start=len(vertices)
+            for p,n,u in [(a,na,distance/6.0),(b,nb,(distance+length)/6.0)]:
+                # Atlas top is inland; its forward motion therefore approaches shore.
+                for v,d in [(0.0,-0.6),(1.0,2.4)]:
+                    x,z=p[0]+n[0]*d,p[2]+n[1]*d
+                    vertices.append((x,max(sea,height(x,z))+.026,z,u,v))
+            indices.extend([start,start+2,start+1,start+1,start+2,start+3])
+        distance+=length
+assert vertices, 'No front shoreline for foam.'
+save_model('Foam.mdl',vertices,indices)
+print('Foam.mdl',len(vertices),'vertices',len(indices)//3,'triangles; front coast only')
+if '--foam-only' in sys.argv:
+    sys.exit(0)
 
 for wet,name,rows in [(False,'Shallow.mdl',[-1,0,.3,.65,1]),(True,'WetSand.mdl',[0,.5,1])]:
     vertices=[];indices=[];cache={}

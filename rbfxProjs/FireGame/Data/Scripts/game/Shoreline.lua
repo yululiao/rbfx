@@ -7,11 +7,11 @@ function Shoreline.Build(parent)
     if Config.SHORE_EFFECTS then
         local cache = GetSubsystem("ResourceCache")
         for _, resource in ipairs({
-            "Materials/ShoreIsland.xml", "Materials/ShoreWetSand.xml", "Materials/ShoreShallow.xml",
+            "Materials/ShoreIsland.xml", "Materials/ShoreWetSand.xml", "Materials/ShoreShallow.xml", "Materials/ShoreFoam.xml",
             "Techniques/FireSand.xml", "Techniques/FireShore.xml",
             "Shaders/GLSL/v2/FireSand.glsl", "Shaders/GLSL/v2/FireShore.glsl",
-            "Textures/ShoreDistance.png",
-            "Models/Shoreline/WetSand.mdl", "Models/Shoreline/Shallow.mdl",
+            "Textures/ShoreDistance.png", "Textures/ShoreFoam.png", "Textures/ShoreFoam.xml",
+            "Models/Shoreline/WetSand.mdl", "Models/Shoreline/Shallow.mdl", "Models/Shoreline/Foam.mdl",
         }) do
             if not cache:Exists(resource) then
                 print("Shoreline: missing " .. resource .. "; keeping original island material")
@@ -32,7 +32,7 @@ function Shoreline.Build(parent)
     end
     if not Config.SHORE_EFFECTS then return end
     local root = parent:CreateChild("Shoreline")
-    for _, name in ipairs({"WetSand", "Shallow"}) do
+    for _, name in ipairs({"WetSand", "Shallow", "Foam"}) do
         local model = GetResource("Model", "Models/Shoreline/" .. name .. ".mdl")
         local material = GetResource("Material", "Materials/Shore" .. name .. ".xml")
         if model and material then

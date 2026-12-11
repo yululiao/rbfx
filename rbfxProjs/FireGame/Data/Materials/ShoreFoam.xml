@@ -1,0 +1,9 @@
+<material>
+    <technique name="Techniques/FireShore.xml" />
+    <shader vsdefines="FOAM_ATLAS" psdefines="FOAM_ATLAS" />
+    <texture slot="Albedo" name="Textures/ShoreFoam.png" />
+    <parameter name="MatDiffColor" value="1 1 1 0.8" />
+    <cull value="none" />
+    <!-- Above wet sand, before alpha-blended pirates (128). -->
+    <renderorder value="127" />
+</material>
