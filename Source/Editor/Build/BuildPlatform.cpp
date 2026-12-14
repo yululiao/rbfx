@@ -383,6 +383,9 @@ void BuildPlatform::CollectEngineModuleDefines(ea::vector<ea::string>& defines) 
     // checkbox that was unchecked once and is checked again: the cache remembers it, and the tree
     // would keep producing a pruned module that nothing on screen asks for anymore.
     const auto& disabled = platform_->disabledEngineModules_;
+    if (platform_->IsMinigame())
+        defines.push_back(platform_->IsWeChat() && platform_->wechat_.emscriptenGLX_
+            ? "URHO3D_WECHAT_GLX=ON" : "URHO3D_WECHAT_GLX=OFF");
     for (const EngineModuleInfo& module : GetEngineModules())
     {
         const bool enabled = ea::find(disabled.begin(), disabled.end(), module.name_) == disabled.end();

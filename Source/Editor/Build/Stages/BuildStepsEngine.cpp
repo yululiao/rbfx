@@ -49,13 +49,16 @@ ea::string EngineBuildStep::CacheSignature(const ea::string& tree, bool requeste
         const ea::string type = line.substr(colon + 1, equal - colon - 1);
         const bool module = ea::any_of(GetEngineModules().begin(), GetEngineModules().end(),
             [&](const EngineModuleInfo& info) { return info.name_ == key; });
-        if (!module && type != "INTERNAL" && type != "STATIC")
+        if (!module && key != "URHO3D_WECHAT_GLX" && key != "WECHAT_GLX_ARCHIVE"
+            && type != "INTERNAL" && type != "STATIC")
             entries.push_back(line);
     }
     if (requested)
         owner_.CollectEngineModuleDefines(entries);
     else
     {
+        const bool glx = owner_.ReadCMakeCacheEntry(tree + "CMakeCache.txt", "URHO3D_WECHAT_GLX").comparei("ON") == 0;
+        entries.push_back(glx ? "URHO3D_WECHAT_GLX=ON" : "URHO3D_WECHAT_GLX=OFF");
         for (const EngineModuleInfo& module : GetEngineModules())
             entries.push_back(module.name_ + "=" + owner_.ReadCMakeCacheEntry(tree + "CMakeCache.txt", module.name_));
     }

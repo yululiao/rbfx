@@ -103,6 +103,12 @@ async function main() {
         assert(WebAssembly.validate(wasm), `Invalid WebAssembly: ${name}`);
         assert(game.subPackages.some(p => name.startsWith(p.root)), "Wasm subpackage must be declared");
         const engineScript = path.join(root, path.dirname(name), "MinigamePlayer.js");
+        if (config.enable_emscripten_glx) {
+            assert.equal(vendor, "WeChat");
+            const glue = fs.readFileSync(engineScript, "utf8");
+            for (const symbol of ["wxwebgl2", "batchRenderAsync", "_glxCommandBufferFlush"])
+                assert(glue.includes(symbol), `GLX requested but ${symbol} missing from ${engineScript}`);
+        }
         const commonJs = {exports: {}};
         vm.runInNewContext(fs.readFileSync(engineScript, "utf8"), {module: commonJs, exports: commonJs.exports, console});
         assert.equal(typeof commonJs.exports, "function", "Engine factory export must survive conversion");

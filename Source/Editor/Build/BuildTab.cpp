@@ -427,6 +427,13 @@ void BuildTab::RenderMinigameOptions(BuildPlatformData& platform)
         ui::SetTooltip("The fixed screen orientation of the whole game; the vendor runtime reads "
             "it from game.json");
 
+    if (platform.IsWeChat())
+    {
+        Touch(ui::Checkbox("EmscriptenGLX", &douyin.emscriptenGLX_));
+        if (ui::IsItemHovered())
+            ui::SetTooltip("Batch GL calls on supported WeChat devices. First build downloads the WeChat library. "
+                "Other devices and developer tools use WebGL2.");
+    }
     Touch(ui::InputText("Application id", &douyin.appId_));
     if (ui::IsItemHovered())
         ui::SetTooltip("The appid from this platform's developer console, written into "

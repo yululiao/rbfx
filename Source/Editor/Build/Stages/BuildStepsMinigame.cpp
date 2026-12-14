@@ -447,6 +447,9 @@ bool MinigameRuntimeStep::WriteGameConfig(const ea::vector<ea::string>& wasmSubp
     text += "// build produced. Keep it dependency-free - rbfx_env.js reads rbfx.game_config lazily, and\n";
     text += "// nothing here may touch the DOM or vendor APIs.\n\n";
     text += "rbfx.game_config = {\n";
+    if (owner_.platform()->IsWeChat())
+        text += owner_.platform()->wechat_.emscriptenGLX_
+            ? "    enable_emscripten_glx: true,\n" : "    enable_emscripten_glx: false,\n";
     text += "    // Engine module location, relative to the package root. A package assembled with a\n";
     text += "    // single variant carries that variant's path in wasm_file and \"\" here.\n";
     text += "    wasm_file: \"" + standard + "\",\n";

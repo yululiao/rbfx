@@ -90,6 +90,12 @@ bool EmscriptenBuildPlatform::CollectFeatureReconfigure(const ea::string& buildT
 
     const auto& disabled = platform_->disabledEngineModules_;
     const ea::string cachePath = RemoveTrailingSlash(buildTree) + "/CMakeCache.txt";
+    if (platform_->IsMinigame())
+    {
+        const bool requested = platform_->IsWeChat() && platform_->wechat_.emscriptenGLX_;
+        const bool cached = ReadCMakeCacheEntry(cachePath, "URHO3D_WECHAT_GLX").comparei("ON") == 0;
+        needsReconfigure = requested != cached;
+    }
     for (const EngineModuleInfo& module : GetEngineModules())
     {
         // A cache that disagrees - including one from before the option existed, which reads as

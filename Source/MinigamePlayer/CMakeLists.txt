@@ -106,6 +106,12 @@ set (MINIGAME_PLAYER_TARGET MinigamePlayer)
 target_link_libraries (MinigamePlayer PRIVATE Urho3D RbfxLuaScript)
 minigame_link_options (MinigamePlayer)
 
+option(URHO3D_WECHAT_GLX "Link the WeChat EmscriptenGLX batch renderer" OFF)
+if (URHO3D_WECHAT_GLX)
+    include(WeChatGLX.cmake)
+    rbfx_link_wechat_glx(MinigamePlayer)
+endif ()
+
 set_property (TARGET MinigamePlayer PROPERTY FOLDER "Applications")
 
 # The wasm VMs inside the vendor runtimes on real devices implement the MVP opcode set

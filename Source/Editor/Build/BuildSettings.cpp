@@ -172,6 +172,7 @@ void AndroidBuildSettings::SerializeInBlock(Archive& archive)
 void MinigameBuildSettings::SerializeInBlock(Archive& archive)
 {
     SerializeOptionalValue(archive, "AppId", appId_, ea::string());
+    SerializeOptionalValue(archive, "EmscriptenGLX", emscriptenGLX_, false);
     SerializeOptionalValue(archive, "Orientation", orientation_, ea::string("portrait"));
 }
 

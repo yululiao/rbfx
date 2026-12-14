@@ -190,7 +190,7 @@
 			],
 			"Douyin": {},
 			"EmsdkRoot": "D:/GameEngines/emsdk",
-			"EngineBin": "D:/GameEngines/rbfx/cmake-build/minigame-douyin/bin/Release",
+			"EngineBin": "D:/GameEngines/rbfx/cmake-build/wechat-glx/bin/Release",
 			"EngineBuild": "Incremental",
 			"EngineData": "D:/GameEngines/rbfx/msvc/bin",
 			"Name": "WeChat",
@@ -204,6 +204,7 @@
 				"NormalFormat": "ETC2_RGBA"
 			},
 			"WeChat": {
+				"EmscriptenGLX": true,
 				"AppId": "wx84060798d3825e67"
 			}
 		}

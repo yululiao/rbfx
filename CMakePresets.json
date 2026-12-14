@@ -270,6 +270,13 @@
       "inherits": "minigame-base"
     },
     {
+      "name": "minigame-wechat-glx",
+      "inherits": "minigame-wechat",
+      "cacheVariables": {
+        "URHO3D_WECHAT_GLX": "ON"
+      }
+    },
+    {
       "name": "minigame-wechat-compatible",
       "inherits": "minigame-base",
       "cacheVariables": {

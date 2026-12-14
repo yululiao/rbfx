@@ -68,6 +68,7 @@ struct MinigameBuildSettings
     /// game.json deviceOrientation ("portrait"/"landscape"). The runtime rotates the canvas
     /// according to it, so it must match the orientation the game was authored for.
     ea::string orientation_ = "portrait";
+    bool emscriptenGLX_{}; // WeChat only. Requires the GLX-linked player.
 
     void SerializeInBlock(Archive& archive);
 };
