@@ -1,0 +1,1566 @@
+{
+	"nodes": [
+		{
+			"components": [
+				{
+					"_typeName": "AnimatedModel",
+					"attributes": [
+						{
+							"name": "Model",
+							"type": "ResourceRef",
+							"value": "Model;Models/hero/FBX/Characters_Sam.fbx.d/Models/Characters_Sam.mdl"
+						},
+						{
+							"name": "Material",
+							"type": "ResourceRefList",
+							"value": "Material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material;Models/hero/hero.material"
+						},
+						{
+							"name": "Cast Shadows",
+							"type": "Bool",
+							"value": true
+						},
+						{
+							"name": "Bone Animation Enabled",
+							"type": "VariantVector",
+							"value": [
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								},
+								{
+									"type": "Bool",
+									"value": true
+								}
+							]
+						}
+					]
+				}
+			],
+			"nodes": [
+				{
+					"attributes": [
+						{
+							"name": "Name",
+							"type": "String",
+							"value": "CharacterArmature"
+						},
+						{
+							"name": "Rotation",
+							"type": "Quaternion",
+							"value": "0.707107 -0.707107 0 0"
+						},
+						{
+							"name": "Scale",
+							"type": "Vector3",
+							"value": "100 100 100"
+						}
+					],
+					"nodes": [
+						{
+							"attributes": [
+								{
+									"name": "Name",
+									"type": "String",
+									"value": "Root"
+								},
+								{
+									"name": "Position",
+									"type": "Vector3",
+									"value": "-6.90654e-06 0.00124 -1.272e-05"
+								},
+								{
+									"name": "Rotation",
+									"type": "Quaternion",
+									"value": "0.707107 0.707107 1.68587e-07 1.68587e-07"
+								}
+							],
+							"nodes": [
+								{
+									"attributes": [
+										{
+											"name": "Name",
+											"type": "String",
+											"value": "Foot.L"
+										},
+										{
+											"name": "Position",
+											"type": "Vector3",
+											"value": "0.001566 0.00023 -0.000237"
+										},
+										{
+											"name": "Rotation",
+											"type": "Quaternion",
+											"value": "1.2008e-05 1.17004e-05 0.705806 0.708405"
+										}
+									]
+								},
+								{
+									"attributes": [
+										{
+											"name": "Name",
+											"type": "String",
+											"value": "Body"
+										},
+										{
+											"name": "Position",
+											"type": "Vector3",
+											"value": "1.13382e-05 0.004113 0.000882"
+										},
+										{
+											"name": "Rotation",
+											"type": "Quaternion",
+											"value": "1 0 1.19209e-07 0"
+										}
+									],
+									"nodes": [
+										{
+											"attributes": [
+												{
+													"name": "Name",
+													"type": "String",
+													"value": "Hips"
+												},
+												{
+													"name": "Position",
+													"type": "Vector3",
+													"value": "-7.79296e-06 -6.69947e-05 -0.001319"
+												},
+												{
+													"name": "Rotation",
+													"type": "Quaternion",
+													"value": "0.99871 -0.050769 -2.67326e-07 -2.26748e-08"
+												}
+											],
+											"nodes": [
+												{
+													"attributes": [
+														{
+															"name": "Name",
+															"type": "String",
+															"value": "Abdomen"
+														},
+														{
+															"name": "Position",
+															"type": "Vector3",
+															"value": "9.14824e-16 0.001655 -3.78577e-11"
+														},
+														{
+															"name": "Rotation",
+															"type": "Quaternion",
+															"value": "0.990077 0.140527 4.3368e-07 8.67898e-08"
+														},
+														{
+															"name": "Scale",
+															"type": "Vector3",
+															"value": "1 1 1"
+														}
+													],
+													"nodes": [
+														{
+															"attributes": [
+																{
+																	"name": "Name",
+																	"type": "String",
+																	"value": "Torso"
+																},
+																{
+																	"name": "Position",
+																	"type": "Vector3",
+																	"value": "-1.30171e-13 0.001232 1.45462e-10"
+																},
+																{
+																	"name": "Rotation",
+																	"type": "Quaternion",
+																	"value": "0.992994 0.118165 -8.22463e-07 1.41806e-09"
+																},
+																{
+																	"name": "Scale",
+																	"type": "Vector3",
+																	"value": "1 1 1"
+																}
+															],
+															"nodes": [
+																{
+																	"attributes": [
+																		{
+																			"name": "Name",
+																			"type": "String",
+																			"value": "Neck"
+																		},
+																		{
+																			"name": "Position",
+																			"type": "Vector3",
+																			"value": "4.32721e-13 0.001642 -1.46972e-10"
+																		},
+																		{
+																			"name": "Rotation",
+																			"type": "Quaternion",
+																			"value": "0.992704 -0.120575 1.02809e-06 -5.148e-08"
+																		},
+																		{
+																			"name": "Scale",
+																			"type": "Vector3",
+																			"value": "1 1 1"
+																		}
+																	],
+																	"nodes": [
+																		{
+																			"attributes": [
+																				{
+																					"name": "Name",
+																					"type": "String",
+																					"value": "Head"
+																				},
+																				{
+																					"name": "Position",
+																					"type": "Vector3",
+																					"value": "-1.0175e-13 0.000637 -7.94703e-11"
+																				},
+																				{
+																					"name": "Rotation",
+																					"type": "Quaternion",
+																					"value": "0.999772 -0.02136 -0.000276 5.86046e-06"
+																				},
+																				{
+																					"name": "Scale",
+																					"type": "Vector3",
+																					"value": "1 1 1"
+																				}
+																			]
+																		}
+																	]
+																},
+																{
+																	"attributes": [
+																		{
+																			"name": "Name",
+																			"type": "String",
+																			"value": "Shoulder.L"
+																		},
+																		{
+																			"name": "Position",
+																			"type": "Vector3",
+																			"value": "0.000866 2.9158e-05 0.000724"
+																		},
+																		{
+																			"name": "Rotation",
+																			"type": "Quaternion",
+																			"value": "0.85629 -0.305766 0.070821 -0.410194"
+																		},
+																		{
+																			"name": "Scale",
+																			"type": "Vector3",
+																			"value": "1 1 1"
+																		}
+																	],
+																	"nodes": [
+																		{
+																			"attributes": [
+																				{
+																					"name": "Name",
+																					"type": "String",
+																					"value": "UpperArm.L"
+																				},
+																				{
+																					"name": "Position",
+																					"type": "Vector3",
+																					"value": "-4.84288e-10 0.001708 1.11759e-10"
+																				},
+																				{
+																					"name": "Rotation",
+																					"type": "Quaternion",
+																					"value": "0.553733 -0.442222 -0.442268 -0.549744"
+																				},
+																				{
+																					"name": "Scale",
+																					"type": "Vector3",
+																					"value": "1 1 1"
+																				}
+																			],
+																			"nodes": [
+																				{
+																					"attributes": [
+																						{
+																							"name": "Name",
+																							"type": "String",
+																							"value": "LowerArm.L"
+																						},
+																						{
+																							"name": "Position",
+																							"type": "Vector3",
+																							"value": "7.45058e-11 0.002327 3.72529e-10"
+																						},
+																						{
+																							"name": "Rotation",
+																							"type": "Quaternion",
+																							"value": "0.799414 -0.218204 0.016465 -0.559511"
+																						},
+																						{
+																							"name": "Scale",
+																							"type": "Vector3",
+																							"value": "1 1 1"
+																						}
+																					],
+																					"nodes": [
+																						{
+																							"attributes": [
+																								{
+																									"name": "Name",
+																									"type": "String",
+																									"value": "Pinky1.L"
+																								},
+																								{
+																									"name": "Position",
+																									"type": "Vector3",
+																									"value": "-2.6077e-10 0.003237 4.65661e-11"
+																								},
+																								{
+																									"name": "Rotation",
+																									"type": "Quaternion",
+																									"value": "0.962072 0.057277 0.125105 0.235556"
+																								},
+																								{
+																									"name": "Scale",
+																									"type": "Vector3",
+																									"value": "1 1 1"
+																								}
+																							],
+																							"nodes": [
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Pinky2.L"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "2.23517e-10 0.001236 -1.49012e-10"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.893845 -0.206432 -0.218464 -0.332717"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									],
+																									"nodes": [
+																										{
+																											"attributes": [
+																												{
+																													"name": "Name",
+																													"type": "String",
+																													"value": "Pinky3.L"
+																												},
+																												{
+																													"name": "Position",
+																													"type": "Vector3",
+																													"value": "0 0.000663 7.91624e-11"
+																												},
+																												{
+																													"name": "Rotation",
+																													"type": "Quaternion",
+																													"value": "0.791896 -0.596962 0.126304 0.024158"
+																												},
+																												{
+																													"name": "Scale",
+																													"type": "Vector3",
+																													"value": "1 1 1"
+																												}
+																											]
+																										}
+																									]
+																								}
+																							]
+																						},
+																						{
+																							"attributes": [
+																								{
+																									"name": "Name",
+																									"type": "String",
+																									"value": "Middle1.L"
+																								},
+																								{
+																									"name": "Position",
+																									"type": "Vector3",
+																									"value": "-2.6077e-10 0.003237 4.65661e-11"
+																								},
+																								{
+																									"name": "Rotation",
+																									"type": "Quaternion",
+																									"value": "0.995994 0.074036 0.020084 -0.045954"
+																								},
+																								{
+																									"name": "Scale",
+																									"type": "Vector3",
+																									"value": "1 1 1"
+																								}
+																							],
+																							"nodes": [
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Axe"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000116 0.001046 -0.000458"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Guitar"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "6.35144e-05 0.000599 -0.000941"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Spear"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000116 0.001046 -0.000458"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Pistol"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000357 0.000455 -0.00045"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Rifle"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000357 0.000455 -0.00045"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Shotgun"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000357 0.000455 -0.00045"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "SMG"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000357 0.000455 -0.00045"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "WoodenBat_Barbed"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000116 0.001046 -0.000458"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "WoodenBat_Saw"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000116 0.001046 -0.000458"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Knife"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "0.000116 0.001046 -0.000458"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.699264 -0.086459 0.082787 0.704771"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								},
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Middle2.L"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "-7.45058e-11 0.001407 -1.90921e-10"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.286362 0.017456 0.902322 -0.321724"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									],
+																									"nodes": [
+																										{
+																											"attributes": [
+																												{
+																													"name": "Name",
+																													"type": "String",
+																													"value": "Middle3.L"
+																												},
+																												{
+																													"name": "Position",
+																													"type": "Vector3",
+																													"value": "-2.98023e-10 0.000606 1.49012e-10"
+																												},
+																												{
+																													"name": "Rotation",
+																													"type": "Quaternion",
+																													"value": "0.194019 -0.096441 -0.780088 -0.586957"
+																												},
+																												{
+																													"name": "Scale",
+																													"type": "Vector3",
+																													"value": "1 1 1"
+																												}
+																											]
+																										}
+																									]
+																								}
+																							]
+																						},
+																						{
+																							"attributes": [
+																								{
+																									"name": "Name",
+																									"type": "String",
+																									"value": "Index1.L"
+																								},
+																								{
+																									"name": "Position",
+																									"type": "Vector3",
+																									"value": "-2.6077e-10 0.003237 4.65661e-11"
+																								},
+																								{
+																									"name": "Rotation",
+																									"type": "Quaternion",
+																									"value": "0.941228 0.090178 0.118577 -0.303146"
+																								},
+																								{
+																									"name": "Scale",
+																									"type": "Vector3",
+																									"value": "1 1 1"
+																								}
+																							],
+																							"nodes": [
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Index2.L"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "2.04891e-10 0.001441 -3.07336e-10"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.926844 -0.248015 -0.245914 0.137752"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									],
+																									"nodes": [
+																										{
+																											"attributes": [
+																												{
+																													"name": "Name",
+																													"type": "String",
+																													"value": "Index3.L"
+																												},
+																												{
+																													"name": "Position",
+																													"type": "Vector3",
+																													"value": "3.72529e-10 0.000594 2.98023e-10"
+																												},
+																												{
+																													"name": "Rotation",
+																													"type": "Quaternion",
+																													"value": "0.825255 -0.561062 0.011918 -0.063413"
+																												},
+																												{
+																													"name": "Scale",
+																													"type": "Vector3",
+																													"value": "1 1 1"
+																												}
+																											]
+																										}
+																									]
+																								}
+																							]
+																						},
+																						{
+																							"attributes": [
+																								{
+																									"name": "Name",
+																									"type": "String",
+																									"value": "Thumb1.L"
+																								},
+																								{
+																									"name": "Position",
+																									"type": "Vector3",
+																									"value": "-2.6077e-10 0.003237 4.65661e-11"
+																								},
+																								{
+																									"name": "Rotation",
+																									"type": "Quaternion",
+																									"value": "0.569215 0.256257 0.507445 -0.593992"
+																								},
+																								{
+																									"name": "Scale",
+																									"type": "Vector3",
+																									"value": "1 1 1"
+																								}
+																							],
+																							"nodes": [
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Thumb2.L"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "2.23517e-10 0.001681 -5.21541e-10"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.580874 -0.437337 -0.573668 0.377129"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								}
+																							]
+																						}
+																					]
+																				}
+																			]
+																		}
+																	]
+																},
+																{
+																	"attributes": [
+																		{
+																			"name": "Name",
+																			"type": "String",
+																			"value": "Shoulder.R"
+																		},
+																		{
+																			"name": "Position",
+																			"type": "Vector3",
+																			"value": "-0.000859 2.9158e-05 0.000724"
+																		},
+																		{
+																			"name": "Rotation",
+																			"type": "Quaternion",
+																			"value": "0.85629 -0.305766 -0.070821 0.410194"
+																		},
+																		{
+																			"name": "Scale",
+																			"type": "Vector3",
+																			"value": "1 1 1"
+																		}
+																	],
+																	"nodes": [
+																		{
+																			"attributes": [
+																				{
+																					"name": "Name",
+																					"type": "String",
+																					"value": "UpperArm.R"
+																				},
+																				{
+																					"name": "Position",
+																					"type": "Vector3",
+																					"value": "-1.30385e-10 0.001708 -1.02445e-10"
+																				},
+																				{
+																					"name": "Rotation",
+																					"type": "Quaternion",
+																					"value": "0.553733 -0.442222 0.442268 0.549744"
+																				},
+																				{
+																					"name": "Scale",
+																					"type": "Vector3",
+																					"value": "1 1 1"
+																				}
+																			],
+																			"nodes": [
+																				{
+																					"attributes": [
+																						{
+																							"name": "Name",
+																							"type": "String",
+																							"value": "LowerArm.R"
+																						},
+																						{
+																							"name": "Position",
+																							"type": "Vector3",
+																							"value": "1.11759e-10 0.002327 -3.72529e-11"
+																						},
+																						{
+																							"name": "Rotation",
+																							"type": "Quaternion",
+																							"value": "0.94606 -0.083726 -0.257187 0.178366"
+																						},
+																						{
+																							"name": "Scale",
+																							"type": "Vector3",
+																							"value": "1 1 1"
+																						}
+																					],
+																					"nodes": [
+																						{
+																							"attributes": [
+																								{
+																									"name": "Name",
+																									"type": "String",
+																									"value": "Pinky1.R"
+																								},
+																								{
+																									"name": "Position",
+																									"type": "Vector3",
+																									"value": "1.67638e-10 0.003237 -1.86265e-10"
+																								},
+																								{
+																									"name": "Rotation",
+																									"type": "Quaternion",
+																									"value": "0.956988 0.089816 -0.091827 -0.260143"
+																								},
+																								{
+																									"name": "Scale",
+																									"type": "Vector3",
+																									"value": "1 1 1"
+																								}
+																							],
+																							"nodes": [
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Pinky2.R"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "7.45058e-11 0.001236 -2.98023e-10"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.964821 -0.191053 0.068654 0.167052"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									],
+																									"nodes": [
+																										{
+																											"attributes": [
+																												{
+																													"name": "Name",
+																													"type": "String",
+																													"value": "Pinky3.R"
+																												},
+																												{
+																													"name": "Position",
+																													"type": "Vector3",
+																													"value": "3.72529e-10 0.000663 -2.98023e-10"
+																												},
+																												{
+																													"name": "Rotation",
+																													"type": "Quaternion",
+																													"value": "0.971189 -0.216971 -0.007548 0.098274"
+																												},
+																												{
+																													"name": "Scale",
+																													"type": "Vector3",
+																													"value": "1 1 1"
+																												}
+																											]
+																										}
+																									]
+																								}
+																							]
+																						},
+																						{
+																							"attributes": [
+																								{
+																									"name": "Name",
+																									"type": "String",
+																									"value": "Middle1.R"
+																								},
+																								{
+																									"name": "Position",
+																									"type": "Vector3",
+																									"value": "1.67638e-10 0.003237 -1.86265e-10"
+																								},
+																								{
+																									"name": "Rotation",
+																									"type": "Quaternion",
+																									"value": "0.992826 0.117048 0.001616 0.024376"
+																								},
+																								{
+																									"name": "Scale",
+																									"type": "Vector3",
+																									"value": "1 1 1"
+																								}
+																							],
+																							"nodes": [
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Middle2.R"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "1.30385e-10 0.001407 -4.84288e-10"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.275405 -0.026618 -0.957301 0.08378"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									],
+																									"nodes": [
+																										{
+																											"attributes": [
+																												{
+																													"name": "Name",
+																													"type": "String",
+																													"value": "Middle3.R"
+																												},
+																												{
+																													"name": "Position",
+																													"type": "Vector3",
+																													"value": "5.58794e-11 0.000606 2.23517e-10"
+																												},
+																												{
+																													"name": "Rotation",
+																													"type": "Quaternion",
+																													"value": "0.242461 -0.029131 0.908258 0.339752"
+																												},
+																												{
+																													"name": "Scale",
+																													"type": "Vector3",
+																													"value": "1 1 1"
+																												}
+																											]
+																										}
+																									]
+																								}
+																							]
+																						},
+																						{
+																							"attributes": [
+																								{
+																									"name": "Name",
+																									"type": "String",
+																									"value": "Index1.R"
+																								},
+																								{
+																									"name": "Position",
+																									"type": "Vector3",
+																									"value": "1.67638e-10 0.003237 -1.86265e-10"
+																								},
+																								{
+																									"name": "Rotation",
+																									"type": "Quaternion",
+																									"value": "0.925553 0.205518 -0.13582 0.28752"
+																								},
+																								{
+																									"name": "Scale",
+																									"type": "Vector3",
+																									"value": "1 1 1"
+																								}
+																							],
+																							"nodes": [
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Index2.R"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "3.91155e-10 0.001441 -5.58794e-11"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.956795 -0.18616 0.165996 -0.149445"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									],
+																									"nodes": [
+																										{
+																											"attributes": [
+																												{
+																													"name": "Name",
+																													"type": "String",
+																													"value": "Index3.R"
+																												},
+																												{
+																													"name": "Position",
+																													"type": "Vector3",
+																													"value": "-1.86265e-11 0.000594 -4.47035e-10"
+																												},
+																												{
+																													"name": "Rotation",
+																													"type": "Quaternion",
+																													"value": "0.972687 -0.213706 -0.001835 0.090586"
+																												},
+																												{
+																													"name": "Scale",
+																													"type": "Vector3",
+																													"value": "1 1 1"
+																												}
+																											]
+																										}
+																									]
+																								}
+																							]
+																						},
+																						{
+																							"attributes": [
+																								{
+																									"name": "Name",
+																									"type": "String",
+																									"value": "Thumb1.R"
+																								},
+																								{
+																									"name": "Position",
+																									"type": "Vector3",
+																									"value": "1.67638e-10 0.003237 -1.86265e-10"
+																								},
+																								{
+																									"name": "Rotation",
+																									"type": "Quaternion",
+																									"value": "0.602753 0.500993 -0.399187 0.475757"
+																								},
+																								{
+																									"name": "Scale",
+																									"type": "Vector3",
+																									"value": "1 1 1"
+																								}
+																							],
+																							"nodes": [
+																								{
+																									"attributes": [
+																										{
+																											"name": "Name",
+																											"type": "String",
+																											"value": "Thumb2.R"
+																										},
+																										{
+																											"name": "Position",
+																											"type": "Vector3",
+																											"value": "-3.3062e-10 0.001681 -2.14204e-10"
+																										},
+																										{
+																											"name": "Rotation",
+																											"type": "Quaternion",
+																											"value": "0.707812 -0.329986 0.593899 -0.193378"
+																										},
+																										{
+																											"name": "Scale",
+																											"type": "Vector3",
+																											"value": "1 1 1"
+																										}
+																									]
+																								}
+																							]
+																						}
+																					]
+																				}
+																			]
+																		}
+																	]
+																}
+															]
+														}
+													]
+												}
+											]
+										},
+										{
+											"attributes": [
+												{
+													"name": "Name",
+													"type": "String",
+													"value": "UpperLeg.L"
+												},
+												{
+													"name": "Position",
+													"type": "Vector3",
+													"value": "0.001212 9.10434e-05 -0.00109"
+												},
+												{
+													"name": "Rotation",
+													"type": "Quaternion",
+													"value": "0.315916 0.947726 0.040314 0.019657"
+												},
+												{
+													"name": "Scale",
+													"type": "Vector3",
+													"value": "1.000002 1.000015 1.000046"
+												}
+											],
+											"nodes": [
+												{
+													"attributes": [
+														{
+															"name": "Name",
+															"type": "String",
+															"value": "LowerLeg.L"
+														},
+														{
+															"name": "Position",
+															"type": "Vector3",
+															"value": "4.37649e-11 0.002486 -8.84756e-11"
+														},
+														{
+															"name": "Rotation",
+															"type": "Quaternion",
+															"value": "0.801008 0.598579 0.005847 0.007424"
+														},
+														{
+															"name": "Scale",
+															"type": "Vector3",
+															"value": "1 0.999961 1.000006"
+														}
+													]
+												}
+											]
+										},
+										{
+											"attributes": [
+												{
+													"name": "Name",
+													"type": "String",
+													"value": "UpperLeg.R"
+												},
+												{
+													"name": "Position",
+													"type": "Vector3",
+													"value": "-0.001221 9.10434e-05 -0.00109"
+												},
+												{
+													"name": "Rotation",
+													"type": "Quaternion",
+													"value": "0.318422 0.947795 -0.015676 -0.00685"
+												},
+												{
+													"name": "Scale",
+													"type": "Vector3",
+													"value": "0.999999 0.999987 0.999961"
+												}
+											],
+											"nodes": [
+												{
+													"attributes": [
+														{
+															"name": "Name",
+															"type": "String",
+															"value": "LowerLeg.R"
+														},
+														{
+															"name": "Position",
+															"type": "Vector3",
+															"value": "1.6229e-10 0.002486 2.37487e-10"
+														},
+														{
+															"name": "Rotation",
+															"type": "Quaternion",
+															"value": "0.798478 0.60195 -0.005878 -0.007399"
+														},
+														{
+															"name": "Scale",
+															"type": "Vector3",
+															"value": "1.000001 1.000034 0.999996"
+														}
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"attributes": [
+										{
+											"name": "Name",
+											"type": "String",
+											"value": "PoleTarget.L"
+										},
+										{
+											"name": "Position",
+											"type": "Vector3",
+											"value": "0.001259 0.002589 0.009783"
+										},
+										{
+											"name": "Rotation",
+											"type": "Quaternion",
+											"value": "1 0 1.19209e-07 0"
+										}
+									]
+								},
+								{
+									"attributes": [
+										{
+											"name": "Name",
+											"type": "String",
+											"value": "Foot.R"
+										},
+										{
+											"name": "Position",
+											"type": "Vector3",
+											"value": "-0.001334 0.00023 -0.000237"
+										},
+										{
+											"name": "Rotation",
+											"type": "Quaternion",
+											"value": "1.16575e-05 1.20522e-05 -0.705806 -0.708405"
+										}
+									]
+								},
+								{
+									"attributes": [
+										{
+											"name": "Name",
+											"type": "String",
+											"value": "PoleTarget.R"
+										},
+										{
+											"name": "Position",
+											"type": "Vector3",
+											"value": "-0.001245 0.002589 0.009783"
+										},
+										{
+											"name": "Rotation",
+											"type": "Quaternion",
+											"value": "1 0 -5.96046e-07 0"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

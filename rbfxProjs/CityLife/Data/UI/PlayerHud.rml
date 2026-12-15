@@ -1,0 +1,66 @@
+<!--
+    PlayerHud.rml —— 主角操作 HUD：左下虚拟摇杆（外环+帽）+ 右下跳跃键。
+
+    约定（与 FireGame 的 GameHud.rml 一致）：
+      * 绑定节点必须包在 <div data-model="{{__data_model_id}}"> 里（rbfx LuaRmlUIComponent 硬要求）。
+      * body class="fullscreen" 且 pointer-events:none：整个 HUD 不吃指针，
+        摇杆/跳跃的输入判定全在 Lua（core/Joystick.lua / core/JumpButton.lua）直读 Input，
+        帽的位置由 main.lua 每帧经 stickTransform 绑定回写。
+      * 几何用 dp（1dp = UI_SCALE 画布像素）；#stick_ring / #jump_ring 的布局数值与
+        main.lua 的 STICK_BASE / JUMP_BASE 是同一套，改一处要同步另一处。
+      * 跳跃按下态高亮用 data-if="jumpHeld"（内联 style 里不能写 {{}}，RCSS 解析器会崩）。
+      * 不用贴图与字体：环/帽/键都是 border-radius 圆 + 半透明纯色，零资源依赖。
+-->
+<rml>
+<head>
+    <link type="text/rcss" href="rml.rcss"/>
+    <link type="text/rcss" href="layout.rcss"/>
+    <style>
+        #stick_ring {
+            position: absolute;
+            left: 40dp; bottom: 40dp; width: 224dp; height: 224dp;
+            border-radius: 112dp;
+            background-color: #0000002e;
+            border: 3dp #ffffff44;
+        }
+        #stick_knob {
+            position: absolute;
+            left: 104dp; bottom: 104dp; width: 96dp; height: 96dp;
+            border-radius: 48dp;
+            background-color: #ffffffb4;
+            border: 2dp #ffffffe6;
+        }
+        #jump_ring {
+            position: absolute;
+            right: 48dp; bottom: 64dp; width: 140dp; height: 140dp;
+            border-radius: 70dp;
+            background-color: #0000002e;
+            border: 3dp #ffffff44;
+        }
+        #jump_disc {
+            position: absolute;
+            left: 18dp; top: 18dp; width: 104dp; height: 104dp;
+            border-radius: 52dp;
+            background-color: #ffffffa0;
+        }
+        #jump_disc_held {
+            position: absolute;
+            left: 18dp; top: 18dp; width: 104dp; height: 104dp;
+            border-radius: 52dp;
+            background-color: #ffd166d9;
+        }
+    </style>
+</head>
+<body class="fullscreen" style="pointer-events: none;">
+    <div data-model="{{__data_model_id}}">
+        <!-- 环心 = 40 + 224/2 = 152dp；帽原点 = 152 - 96/2 = 104dp（与 main.lua 的 STICK_BASE 同步） -->
+        <div id="stick_ring"></div>
+        <div id="stick_knob" data-style-transform="stickTransform"></div>
+        <!-- 键心 = 画布右下角内 (48+70)dp, (64+70)dp（与 main.lua 的 JUMP_BASE 同步） -->
+        <div id="jump_ring">
+            <div id="jump_disc"></div>
+            <div data-if="jumpHeld" id="jump_disc_held"></div>
+        </div>
+    </div>
+</body>
+</rml>
