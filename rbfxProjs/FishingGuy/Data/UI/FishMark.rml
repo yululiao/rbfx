@@ -1,5 +1,5 @@
 <!--
-    FishMark.rml —— 拉杆竖条里的鱼标记：位置由 Lua 每帧 SetPosition 驱动，鱼种靠 data-if 三选一。
+    FishMark.rml —— 拉杆竖条里的鱼标记：位置由 Lua 每帧 SetPosition 驱动，鱼种靠 data-if 按品种键切换。
     它是 LuaRmlUIComponent（要数据绑定），绑定节点必须包在 data-model 容器里。
 -->
 <rml>
@@ -19,10 +19,60 @@
             src: /Textures/Fish/fish_puffer.png;
             markPuffer: 0dp 0dp 256dp 256dp;
         }
+        @spritesheet m_carp {
+            src: /Textures/Fish/fish_carp.png;
+            markCarp: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_bream {
+            src: /Textures/Fish/fish_bream.png;
+            markBream: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_grass {
+            src: /Textures/Fish/fish_grass.png;
+            markGrass: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_catfish {
+            src: /Textures/Fish/fish_catfish.png;
+            markCatfish: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_bass {
+            src: /Textures/Fish/fish_bass.png;
+            markBass: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_culter {
+            src: /Textures/Fish/fish_culter.png;
+            markCulter: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_yellowcat {
+            src: /Textures/Fish/fish_yellowcat.png;
+            markYellowcat: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_mandarin {
+            src: /Textures/Fish/fish_mandarin.png;
+            markMandarin: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_snakehead {
+            src: /Textures/Fish/fish_snakehead.png;
+            markSnakehead: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet m_sturgeon {
+            src: /Textures/Fish/fish_sturgeon.png;
+            markSturgeon: 0dp 0dp 256dp 256dp;
+        }
         .mark { position: absolute; left: 0dp; top: 0dp; width: 60dp; height: 60dp; pointer-events: none; }
         .crucian { decorator: image(markCrucian); }
         .koi { decorator: image(markKoi); }
         .puffer { decorator: image(markPuffer); }
+        .carp { decorator: image(markCarp); }
+        .bream { decorator: image(markBream); }
+        .grass { decorator: image(markGrass); }
+        .catfish { decorator: image(markCatfish); }
+        .bass { decorator: image(markBass); }
+        .culter { decorator: image(markCulter); }
+        .yellowcat { decorator: image(markYellowcat); }
+        .mandarin { decorator: image(markMandarin); }
+        .snakehead { decorator: image(markSnakehead); }
+        .sturgeon { decorator: image(markSturgeon); }
     </style>
 </head>
 <body style="display: block; position: absolute; width: 60dp; height: 60dp; pointer-events: none;">
@@ -30,6 +80,16 @@
     <div class="mark crucian" data-if="markC"></div>
     <div class="mark koi" data-if="markK"></div>
     <div class="mark puffer" data-if="markP"></div>
+    <div class="mark carp" data-if="markY"></div>
+    <div class="mark bream" data-if="markB"></div>
+    <div class="mark grass" data-if="markG"></div>
+    <div class="mark catfish" data-if="markN"></div>
+    <div class="mark bass" data-if="markL"></div>
+    <div class="mark culter" data-if="markQ"></div>
+    <div class="mark yellowcat" data-if="markH"></div>
+    <div class="mark mandarin" data-if="markM"></div>
+    <div class="mark snakehead" data-if="markS"></div>
+    <div class="mark sturgeon" data-if="markX"></div>
 </div>
 </body>
 </rml>

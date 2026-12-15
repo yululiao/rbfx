@@ -3,19 +3,20 @@
 -- 鱼在区内涨进度、出区掉进度。这里只算归一化物理（0=条顶，1=条底），
 -- 像素映射与渲染全在 Hud.lua，方便调手感不碰表现层。
 --
--- 绿区跟手而不学星露谷的「按住上升/松手下坠」：那套要一直举着手指、松手就掉，
--- 两版真机对比过，用户判它不友好，这里保留拖拽定位。
+-- 绿区物理（星露谷原版手感，用户 2026-12 定稿）：按住 = 向上加速（有限速），
+-- 松手 = 重力下坠（有限速），撞上/下壁按 REEL_BOUNCE 回弹；位置与手指坐标无关，
+-- 保持高度只能靠点按微调——难度本体。早先的拖拽定位、弹簧追手两版都已废弃（太简单）。
 
 local Config = require("game.Config")
 
 local Reel = {}
 Reel.__index = Reel
 
-local HALF = Config.REEL_BAR_RATIO * 0.5
-
 function Reel.Build()
     local self = setmetatable({}, Reel)
     self.active = false
+    self.held = true
+    self.zoneV = 0.0
     return self
 end
 
@@ -27,10 +28,13 @@ function Reel:Start(fishIdx)
     end
     self.fishIdx = fishIdx
     self.power = fish.power
-    -- 两者都从条底起手（和星露谷一致）：绿区夹在 [HALF, 1-HALF]，所以底部是 1-HALF。
+    -- 每竿读一次：买装备改档后 Config.REEL_BAR_RATIO 会被 Shop 改写，绿区尺寸跟着变。
+    self.half = Config.REEL_BAR_RATIO * 0.5
+    -- 两者都从条底起手（和星露谷一致）：绿区夹在 [half, 1-half]，所以底部是 1-half。
     -- 鱼先静止 0.35 秒再开始乱窜，免得开局就甩出去看不清。
-    self.zone = 1.0 - HALF
-    self.zoneTarget = 1.0 - HALF
+    self.zone = 1.0 - self.half
+    self.zoneV = 0.0
+    self.held = true
     self.fish = 1.0
     self.fishV = 0.0
     self.fishTargetV = 0.0
@@ -40,17 +44,18 @@ function Reel:Start(fishIdx)
     return true
 end
 
---- 绿区中心对齐画布 Y 折算出的 0..1 位置（Hud 负责把手指像素折成归一化位置）
---- 中心夹在 [HALF, 1-HALF]，保证绿区不出内槽。
-function Reel:SetZoneCenter(c)
-    if not self.active then
-        return
-    end
-    self.zoneTarget = math.min(math.max(c, HALF), 1.0 - HALF)
+--- 按住/点按：绿区持续向上加速（main 在拉杆模式下每个触点按下时调用）
+function Reel:SetHeld(on)
+    self.held = on and true or false
+end
+
+--- 手指抬起：进入重力下坠
+function Reel:Release()
+    self.held = false
 end
 
 function Reel:ZoneRect()
-    return self.zone - HALF, Config.REEL_BAR_RATIO
+    return self.zone - self.half, self.half * 2
 end
 
 function Reel:Fish01()
@@ -66,9 +71,31 @@ function Reel:Update(dt)
         return nil
     end
 
-    -- 绿区：跟手指，限速后仍然跟得上但有一点「竿子有重量」的滞后
-    local follow = 9.0 - 4.0 * self.power
-    self.zone = self.zone + (self.zoneTarget - self.zone) * math.min(1.0, dt * follow)
+    -- 绿区：按住 = 向上加速，松手 = 重力下坠，都有速度上限；上下壁回弹。
+    -- 星露谷式不对称：上升比下落慢，想停在鱼标上只能靠节奏点按。
+    if self.held then
+        self.zoneV = self.zoneV - Config.REEL_LIFT_ACCEL * dt
+        if self.zoneV < -Config.REEL_LIFT_MAXV then
+            self.zoneV = -Config.REEL_LIFT_MAXV
+        end
+    else
+        self.zoneV = self.zoneV + Config.REEL_GRAVITY * dt
+        if self.zoneV > Config.REEL_FALL_MAXV then
+            self.zoneV = Config.REEL_FALL_MAXV
+        end
+    end
+    self.zone = self.zone + self.zoneV * dt
+    if self.zone < self.half then
+        self.zone = self.half
+        if self.zoneV < 0.0 then
+            self.zoneV = -self.zoneV * Config.REEL_BOUNCE
+        end
+    elseif self.zone > 1.0 - self.half then
+        self.zone = 1.0 - self.half
+        if self.zoneV > 0.0 then
+            self.zoneV = -self.zoneV * Config.REEL_BOUNCE
+        end
+    end
 
     -- 鱼：随机挑一个目标速度，按惯性逼近；power 越大的鱼速度带越宽、换向越频繁
     local speed = Config.FISH_SPEED_MIN + Config.FISH_SPEED_SPAN * self.power
@@ -90,7 +117,7 @@ function Reel:Update(dt)
         self.fishAccT = Config.FISH_DART_HOLD
     end
 
-    local inside = math.abs(self.fish - self.zone) <= HALF
+    local inside = math.abs(self.fish - self.zone) <= self.half
     if inside then
         self.progress = self.progress + Config.REEL_GAIN * dt
     else

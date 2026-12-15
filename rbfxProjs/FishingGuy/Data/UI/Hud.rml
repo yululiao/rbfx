@@ -38,10 +38,10 @@
         /* 本工程没有 default.rcss，字号全靠内联；字体族必须自己指到 main.lua 里 LoadFont 的那张，
            否则 RmlUi 报 "No font face defined. Missing 'font-family'"（FireGame 是写在 default.rcss 的 body 上）。 */
         body { font-family: "Noto Sans SC"; font-weight: normal; font-style: normal; }
-        @spritesheet wood {
-            src: /Textures/UI/ui_panel_wood.png;
-            woodOuter: 0dp 0dp 512dp 512dp;
-            woodInner: 120dp 120dp 272dp 272dp;
+        @spritesheet panel {
+            src: /Textures/UI/ui_panel_tan.png;
+            panelOuter: 0dp 0dp 512dp 512dp;
+            panelInner: 16dp 16dp 480dp 480dp;
         }
         @spritesheet bag {
             src: /Textures/UI/ui_icon_bag.png;
@@ -59,6 +59,46 @@
             src: /Textures/Fish/fish_puffer.png;
             pufferImg: 0dp 0dp 256dp 256dp;
         }
+        @spritesheet f_carp {
+            src: /Textures/Fish/fish_carp.png;
+            carpImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_bream {
+            src: /Textures/Fish/fish_bream.png;
+            breamImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_grass {
+            src: /Textures/Fish/fish_grass.png;
+            grassImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_catfish {
+            src: /Textures/Fish/fish_catfish.png;
+            catfishImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_bass {
+            src: /Textures/Fish/fish_bass.png;
+            bassImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_culter {
+            src: /Textures/Fish/fish_culter.png;
+            culterImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_yellowcat {
+            src: /Textures/Fish/fish_yellowcat.png;
+            yellowcatImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_mandarin {
+            src: /Textures/Fish/fish_mandarin.png;
+            mandarinImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_snakehead {
+            src: /Textures/Fish/fish_snakehead.png;
+            snakeheadImg: 0dp 0dp 256dp 256dp;
+        }
+        @spritesheet f_sturgeon {
+            src: /Textures/Fish/fish_sturgeon.png;
+            sturgeonImg: 0dp 0dp 256dp 256dp;
+        }
 
         .slot {
             position: absolute; top: 0dp; width: 88dp; height: 88dp;
@@ -72,6 +112,16 @@
         .crucian { decorator: image(crucianImg); }
         .koi { decorator: image(koiImg); }
         .puffer { decorator: image(pufferImg); }
+        .carp { decorator: image(carpImg); }
+        .bream { decorator: image(breamImg); }
+        .grass { decorator: image(grassImg); }
+        .catfish { decorator: image(catfishImg); }
+        .bass { decorator: image(bassImg); }
+        .culter { decorator: image(culterImg); }
+        .yellowcat { decorator: image(yellowcatImg); }
+        .mandarin { decorator: image(mandarinImg); }
+        .snakehead { decorator: image(snakeheadImg); }
+        .sturgeon { decorator: image(sturgeonImg); }
         .count {
             position: absolute; right: 7dp; bottom: 6dp;
             min-width: 20dp; padding: 0dp 4dp; text-align: center;
@@ -90,47 +140,113 @@
     <div style="position: absolute; left: 50%; top: 88dp; width: 0dp; height: 0dp;">
         <div style="position: absolute; left: -322dp; top: 0dp; width: 644dp; height: 88dp;">
             <div style="position: absolute; left: 0dp; top: 10dp; width: 68dp; height: 68dp; decorator: image(bagIcon);"></div>
+            <div data-if="bagOpen" style="position: absolute; left: 0dp; top: 0dp; width: 644dp; height: 88dp;">
             <div class="slot" style="left: 76dp;">
                 <div class="fish crucian" data-if="s0c"></div>
                 <div class="fish koi" data-if="s0k"></div>
                 <div class="fish puffer" data-if="s0p"></div>
+                <div class="fish carp" data-if="s0y"></div>
+                <div class="fish bream" data-if="s0b"></div>
+                <div class="fish grass" data-if="s0g"></div>
+                <div class="fish catfish" data-if="s0n"></div>
+                <div class="fish bass" data-if="s0l"></div>
+                <div class="fish culter" data-if="s0q"></div>
+                <div class="fish yellowcat" data-if="s0h"></div>
+                <div class="fish mandarin" data-if="s0m"></div>
+                <div class="fish snakehead" data-if="s0s"></div>
+                <div class="fish sturgeon" data-if="s0x"></div>
                 <div class="count" data-if="s0has">{{s0n}}</div>
             </div>
             <div class="slot" style="left: 172dp;">
                 <div class="fish crucian" data-if="s1c"></div>
                 <div class="fish koi" data-if="s1k"></div>
                 <div class="fish puffer" data-if="s1p"></div>
+                <div class="fish carp" data-if="s1y"></div>
+                <div class="fish bream" data-if="s1b"></div>
+                <div class="fish grass" data-if="s1g"></div>
+                <div class="fish catfish" data-if="s1n"></div>
+                <div class="fish bass" data-if="s1l"></div>
+                <div class="fish culter" data-if="s1q"></div>
+                <div class="fish yellowcat" data-if="s1h"></div>
+                <div class="fish mandarin" data-if="s1m"></div>
+                <div class="fish snakehead" data-if="s1s"></div>
+                <div class="fish sturgeon" data-if="s1x"></div>
                 <div class="count" data-if="s1has">{{s1n}}</div>
             </div>
             <div class="slot" style="left: 268dp;">
                 <div class="fish crucian" data-if="s2c"></div>
                 <div class="fish koi" data-if="s2k"></div>
                 <div class="fish puffer" data-if="s2p"></div>
+                <div class="fish carp" data-if="s2y"></div>
+                <div class="fish bream" data-if="s2b"></div>
+                <div class="fish grass" data-if="s2g"></div>
+                <div class="fish catfish" data-if="s2n"></div>
+                <div class="fish bass" data-if="s2l"></div>
+                <div class="fish culter" data-if="s2q"></div>
+                <div class="fish yellowcat" data-if="s2h"></div>
+                <div class="fish mandarin" data-if="s2m"></div>
+                <div class="fish snakehead" data-if="s2s"></div>
+                <div class="fish sturgeon" data-if="s2x"></div>
                 <div class="count" data-if="s2has">{{s2n}}</div>
             </div>
             <div class="slot" style="left: 364dp;">
                 <div class="fish crucian" data-if="s3c"></div>
                 <div class="fish koi" data-if="s3k"></div>
                 <div class="fish puffer" data-if="s3p"></div>
+                <div class="fish carp" data-if="s3y"></div>
+                <div class="fish bream" data-if="s3b"></div>
+                <div class="fish grass" data-if="s3g"></div>
+                <div class="fish catfish" data-if="s3n"></div>
+                <div class="fish bass" data-if="s3l"></div>
+                <div class="fish culter" data-if="s3q"></div>
+                <div class="fish yellowcat" data-if="s3h"></div>
+                <div class="fish mandarin" data-if="s3m"></div>
+                <div class="fish snakehead" data-if="s3s"></div>
+                <div class="fish sturgeon" data-if="s3x"></div>
                 <div class="count" data-if="s3has">{{s3n}}</div>
             </div>
             <div class="slot" style="left: 460dp;">
                 <div class="fish crucian" data-if="s4c"></div>
                 <div class="fish koi" data-if="s4k"></div>
                 <div class="fish puffer" data-if="s4p"></div>
+                <div class="fish carp" data-if="s4y"></div>
+                <div class="fish bream" data-if="s4b"></div>
+                <div class="fish grass" data-if="s4g"></div>
+                <div class="fish catfish" data-if="s4n"></div>
+                <div class="fish bass" data-if="s4l"></div>
+                <div class="fish culter" data-if="s4q"></div>
+                <div class="fish yellowcat" data-if="s4h"></div>
+                <div class="fish mandarin" data-if="s4m"></div>
+                <div class="fish snakehead" data-if="s4s"></div>
+                <div class="fish sturgeon" data-if="s4x"></div>
                 <div class="count" data-if="s4has">{{s4n}}</div>
             </div>
             <div class="slot" style="left: 556dp;">
                 <div class="fish crucian" data-if="s5c"></div>
                 <div class="fish koi" data-if="s5k"></div>
                 <div class="fish puffer" data-if="s5p"></div>
+                <div class="fish carp" data-if="s5y"></div>
+                <div class="fish bream" data-if="s5b"></div>
+                <div class="fish grass" data-if="s5g"></div>
+                <div class="fish catfish" data-if="s5n"></div>
+                <div class="fish bass" data-if="s5l"></div>
+                <div class="fish culter" data-if="s5q"></div>
+                <div class="fish yellowcat" data-if="s5h"></div>
+                <div class="fish mandarin" data-if="s5m"></div>
+                <div class="fish snakehead" data-if="s5s"></div>
+                <div class="fish sturgeon" data-if="s5x"></div>
                 <div class="count" data-if="s5has">{{s5n}}</div>
             </div>
+            </div>
+        </div>
+        <!-- 金币：贴在背包行右端下方，右对齐行边（售卖后由 Lua MarkDirty("gold") 刷新） -->
+        <div style="position: absolute; left: 172dp; top: 94dp; width: 150dp; height: 34dp; background-color: #173b32d0; border-radius: 8dp;">
+            <div class="txt" style="text-align: center; line-height: 34dp; font-size: 24dp; color: #ffd86bff;">金币 {{gold}}</div>
         </div>
     </div>
 
     <!-- 收获飘字（背包行下方）与底部操作提示：都是 660dp 宽、居中、文字居中 -->
-    <div style="position: absolute; left: 50%; top: 200dp; width: 0dp; height: 0dp;">
+    <div style="position: absolute; left: 50%; top: 224dp; width: 0dp; height: 0dp;">
         <div class="txt" data-if="showToast" style="position: absolute; left: -330dp; top: 0dp; width: 660dp; text-align: center; font-size: 28dp; color: #ffe27aff;">{{toast}}</div>
     </div>
     <div style="position: absolute; left: 50%; bottom: 36dp; width: 0dp; height: 0dp;">
@@ -162,18 +278,372 @@
         </div>
     </div>
 
+    <!-- 渔具店入口：左下角圆钮。面板开着时整屏命中由 HitTest 的 shop 分支吃掉，画在面板块之后保证 z 序在面板下 -->
+    <div style="position: absolute; left: 24dp; bottom: 24dp; width: 88dp; height: 88dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 44dp;">
+        <div class="txt" style="text-align: center; line-height: 84dp; font-size: 40dp; color: #3a2410ff;">店</div>
+    </div>
+
     <!-- 详情卡：点背包格子打开，点卡片以外任意处或右上角 × 关闭（关闭判定在 Lua 侧） -->
     <div style="position: absolute; left: 50%; top: 50%; width: 0dp; height: 0dp;">
-        <div id="card" data-if="showCard" style="position: absolute; left: -230dp; top: -150dp; width: 460dp; height: 300dp; decorator: ninepatch(woodOuter, woodInner); pointer-events: none;">
-            <div class="fish crucian" data-if="cardC" style="left: 34dp; top: 70dp; width: 160dp; height: 160dp;"></div>
-            <div class="fish koi" data-if="cardK" style="left: 34dp; top: 70dp; width: 160dp; height: 160dp;"></div>
-            <div class="fish puffer" data-if="cardP" style="left: 34dp; top: 70dp; width: 160dp; height: 160dp;"></div>
+        <div id="card" data-if="showCard" style="position: absolute; left: -230dp; top: -150dp; width: 460dp; height: 300dp; decorator: ninepatch(panelOuter, panelInner); pointer-events: none;">
+            <!-- 鱼图内凹槽：深一点的米色底 + 棕描边（星露谷格子那种凹陷感） -->
+            <div style="position: absolute; left: 26dp; top: 62dp; width: 176dp; height: 176dp; background-color: #e6c488ff; border: 2dp #6e4523ff; border-radius: 8dp;">
+                <div class="fish crucian" data-if="cardC" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish koi" data-if="cardK" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish puffer" data-if="cardP" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish carp" data-if="cardY" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish bream" data-if="cardB" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish grass" data-if="cardG" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish catfish" data-if="cardN" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish bass" data-if="cardL" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish culter" data-if="cardQ" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish yellowcat" data-if="cardH" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish mandarin" data-if="cardM" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish snakehead" data-if="cardS" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+                <div class="fish sturgeon" data-if="cardX" style="left: 8dp; top: 8dp; width: 160dp; height: 160dp;"></div>
+            </div>
             <div style="position: absolute; left: 210dp; top: 70dp; width: 232dp;">
-                <div class="txt" style="font-size: 32dp; color: #ffe9b9ff;">{{cardName}}</div>
-                <div class="txt" style="font-size: 24dp; margin-top: 12dp;">{{cardDesc}}</div>
+                <div class="txt" style="font-size: 32dp; color: #4a2c14ff;">{{cardName}}</div>
+                <div class="txt" style="font-size: 24dp; margin-top: 12dp; color: #6b4a28ff;">{{cardDesc}}</div>
             </div>
             <div style="position: absolute; right: 0dp; top: 0dp; width: 72dp; height: 72dp;">
-                <div class="txt" style="text-align: center; font-size: 40dp; color: #ffe9b9ff;">×</div>
+                <div class="txt" style="text-align: center; line-height: 72dp; font-size: 40dp; color: #5a3316ff;">×</div>
+            </div>
+            <!-- 卖出按钮：几何与 Config.CARD.sell 一致（命中在 Lua 侧算）。按钮走原生 background+border，
+                 不用 decorator（九宫格叠按钮会出半透方框，FireGame 踩过）。金色底与米黄面板拉开对比 -->
+            <div style="position: absolute; left: 210dp; top: 220dp; width: 214dp; height: 50dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                <div class="txt" style="text-align: center; line-height: 46dp; font-size: 20dp; color: #3a2410ff;">{{cardSell}}</div>
+            </div>
+        </div>
+    </div>
+    <!-- 渔具店面板：几何与 Config.SHOP 同数字（面板 560x640、行距 88、购买钮 136x56）。
+         按钮是原生 background+border（九宫格叠按钮会出半透方框，FireGame 踩过），
+         可买/不可买两种底色靠 g{i}can / g{i}cant 切换；价格写在各行说明里，按钮只放状态字。
+         四类装备各五档，数值只由装备档位决定（不走钓鱼等级）。 -->
+    <div style="position: absolute; left: 50%; top: 50%; width: 0dp; height: 0dp;">
+        <div data-if="showShop" style="position: absolute; left: -280dp; top: -320dp; width: 560dp; height: 640dp; decorator: ninepatch(panelOuter, panelInner);">
+            <div class="txt" style="position: absolute; left: 28dp; top: 18dp; font-size: 36dp; color: #4a2c14ff;">渔具店</div>
+            <div style="position: absolute; right: 0dp; top: 0dp; width: 72dp; height: 72dp;">
+                <div class="txt" style="text-align: center; line-height: 72dp; font-size: 40dp; color: #5a3316ff;">×</div>
+            </div>
+            <div class="txt" style="position: absolute; left: 28dp; top: 68dp; font-size: 26dp; color: #a05a10ff;">金币 {{shopGold}}</div>
+            <div class="txt" data-if="shopGear" style="position: absolute; left: 28dp; top: 106dp; font-size: 20dp; color: #6b4a28ff;">卖鱼攒金币，买装备变强</div>
+            <div class="txt" data-if="shopCouplet" style="position: absolute; left: 28dp; top: 106dp; font-size: 20dp; color: #6b4a28ff;">换副对联，讨个吉利</div>
+
+            <!-- 页签：几何与 Config.COUPLET_UI 同数字；激活页金底、另一页米底 -->
+            <div style="position: absolute; left: 28dp; top: 134dp; width: 120dp; height: 44dp;">
+                <div data-if="shopGear" style="position: absolute; left: 0dp; top: 0dp; width: 120dp; height: 44dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 40dp; font-size: 24dp; color: #3a2410ff;">渔具</div>
+                </div>
+                <div data-if="shopCouplet" style="position: absolute; left: 0dp; top: 0dp; width: 120dp; height: 44dp; background-color: #c8b088ff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 40dp; font-size: 24dp; color: #6b4a28ff;">渔具</div>
+                </div>
+            </div>
+            <div style="position: absolute; left: 156dp; top: 134dp; width: 120dp; height: 44dp;">
+                <div data-if="shopCouplet" style="position: absolute; left: 0dp; top: 0dp; width: 120dp; height: 44dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 40dp; font-size: 24dp; color: #3a2410ff;">对联</div>
+                </div>
+                <div data-if="shopGear" style="position: absolute; left: 0dp; top: 0dp; width: 120dp; height: 44dp; background-color: #c8b088ff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 40dp; font-size: 24dp; color: #6b4a28ff;">对联</div>
+                </div>
+            </div>
+
+            <div data-if="shopGear" style="position: absolute; left: 0dp; top: 0dp; width: 0dp; height: 0dp;">
+            <div style="position: absolute; left: 28dp; top: 190dp; width: 340dp;">
+                <div class="txt" style="font-size: 28dp; color: #4a2c14ff;">鱼竿</div>
+                <div class="txt" style="margin-top: 4dp; font-size: 20dp; color: #6b4a28ff;">{{g0txt}}</div>
+            </div>
+            <div style="position: absolute; left: 28dp; top: 278dp; width: 340dp;">
+                <div class="txt" style="font-size: 28dp; color: #4a2c14ff;">鱼漂</div>
+                <div class="txt" style="margin-top: 4dp; font-size: 20dp; color: #6b4a28ff;">{{g1txt}}</div>
+            </div>
+            <div style="position: absolute; left: 28dp; top: 366dp; width: 340dp;">
+                <div class="txt" style="font-size: 28dp; color: #4a2c14ff;">鱼钩</div>
+                <div class="txt" style="margin-top: 4dp; font-size: 20dp; color: #6b4a28ff;">{{g2txt}}</div>
+            </div>
+            <div style="position: absolute; left: 28dp; top: 454dp; width: 340dp;">
+                <div class="txt" style="font-size: 28dp; color: #4a2c14ff;">鱼篓</div>
+                <div class="txt" style="margin-top: 4dp; font-size: 20dp; color: #6b4a28ff;">{{g3txt}}</div>
+            </div>
+
+            <div style="position: absolute; left: 400dp; top: 202dp; width: 136dp; height: 56dp;">
+                <div data-if="g0can" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #3a2410ff;">{{g0btn}}</div>
+                </div>
+                <div data-if="g0cant" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #4a3a24ff;">{{g0btn}}</div>
+                </div>
+            </div>
+            <div style="position: absolute; left: 400dp; top: 290dp; width: 136dp; height: 56dp;">
+                <div data-if="g1can" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #3a2410ff;">{{g1btn}}</div>
+                </div>
+                <div data-if="g1cant" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #4a3a24ff;">{{g1btn}}</div>
+                </div>
+            </div>
+            <div style="position: absolute; left: 400dp; top: 378dp; width: 136dp; height: 56dp;">
+                <div data-if="g2can" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #3a2410ff;">{{g2btn}}</div>
+                </div>
+                <div data-if="g2cant" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #4a3a24ff;">{{g2btn}}</div>
+                </div>
+            </div>
+            <div style="position: absolute; left: 400dp; top: 466dp; width: 136dp; height: 56dp;">
+                <div data-if="g3can" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #3a2410ff;">{{g3btn}}</div>
+                </div>
+                <div data-if="g3cant" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #4a3a24ff;">{{g3btn}}</div>
+                </div>
+            </div>
+            </div>
+
+            <!-- 对联页：四副预设（文字与 Config.COUPLET_PRESETS 一致），行距与装备页同。
+                 按钮三态走 cpUse（金底）/ cpDead（灰底）切换，文案由 cpBtn 给。 -->
+            <div data-if="shopCouplet" style="position: absolute; left: 0dp; top: 0dp; width: 0dp; height: 0dp;">
+            <div style="position: absolute; left: 28dp; top: 190dp; width: 340dp;">
+                <div class="txt" style="font-size: 26dp; color: #4a2c14ff;">空门</div>
+                <div class="txt" style="margin-top: 2dp; font-size: 18dp; color: #6b4a28ff;">上联：净地何须扫</div>
+                <div class="txt" style="font-size: 18dp; color: #6b4a28ff;">下联：空门不用关</div>
+            </div>
+            <div style="position: absolute; left: 28dp; top: 278dp; width: 340dp;">
+                <div class="txt" style="font-size: 26dp; color: #4a2c14ff;">招财</div>
+                <div class="txt" style="margin-top: 2dp; font-size: 18dp; color: #6b4a28ff;">上联：财源通四海</div>
+                <div class="txt" style="font-size: 18dp; color: #6b4a28ff;">下联：春色满人间</div>
+            </div>
+            <div style="position: absolute; left: 28dp; top: 366dp; width: 340dp;">
+                <div class="txt" style="font-size: 26dp; color: #4a2c14ff;">平安</div>
+                <div class="txt" style="margin-top: 2dp; font-size: 18dp; color: #6b4a28ff;">上联：岁岁平安日</div>
+                <div class="txt" style="font-size: 18dp; color: #6b4a28ff;">下联：年年如意春</div>
+            </div>
+            <div style="position: absolute; left: 28dp; top: 454dp; width: 340dp;">
+                <div class="txt" style="font-size: 26dp; color: #4a2c14ff;">渔家</div>
+                <div class="txt" style="margin-top: 2dp; font-size: 18dp; color: #6b4a28ff;">上联：一竿钓春水</div>
+                <div class="txt" style="font-size: 18dp; color: #6b4a28ff;">下联：满篓装银鳞</div>
+            </div>
+
+            <div style="position: absolute; left: 400dp; top: 202dp; width: 136dp; height: 56dp;">
+                <div data-if="cpUse0" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #3a2410ff;">{{cpBtn0}}</div>
+                </div>
+                <div data-if="cpDead0" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #4a3a24ff;">{{cpBtn0}}</div>
+                </div>
+            </div>
+            <div style="position: absolute; left: 400dp; top: 290dp; width: 136dp; height: 56dp;">
+                <div data-if="cpUse1" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #3a2410ff;">{{cpBtn1}}</div>
+                </div>
+                <div data-if="cpDead1" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #4a3a24ff;">{{cpBtn1}}</div>
+                </div>
+            </div>
+            <div style="position: absolute; left: 400dp; top: 378dp; width: 136dp; height: 56dp;">
+                <div data-if="cpUse2" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #3a2410ff;">{{cpBtn2}}</div>
+                </div>
+                <div data-if="cpDead2" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #4a3a24ff;">{{cpBtn2}}</div>
+                </div>
+            </div>
+            <div style="position: absolute; left: 400dp; top: 466dp; width: 136dp; height: 56dp;">
+                <div data-if="cpUse3" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #3a2410ff;">{{cpBtn3}}</div>
+                </div>
+                <div data-if="cpDead3" style="position: absolute; left: 0dp; top: 0dp; width: 136dp; height: 56dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 52dp; font-size: 20dp; color: #4a3a24ff;">{{cpBtn3}}</div>
+                </div>
+            </div>
+            <div style="position: absolute; left: 28dp; top: 554dp; width: 504dp; height: 48dp; background-color: #c8b088ff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                <div class="txt" style="text-align: center; line-height: 44dp; font-size: 22dp; color: #4a2c14ff;">自定对联（选字拼贴）</div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 定制对联面板：与商店面板同尺寸同锚点。左两列 10 个填字格（先右联再左联），
+         右侧 42 字选字格（7 列 x 6 行，字序与 Config.COUPLET_GLYPH_CHARS 一致）。
+         几何与 Config.COUPLET_UI.custom 同数字，命中在 Lua 侧算。 -->
+    <div style="position: absolute; left: 50%; top: 50%; width: 0dp; height: 0dp;">
+        <div data-if="showCpCustom" style="position: absolute; left: -280dp; top: -320dp; width: 560dp; height: 640dp; decorator: ninepatch(panelOuter, panelInner);">
+            <div class="txt" style="position: absolute; left: 28dp; top: 18dp; font-size: 36dp; color: #4a2c14ff;">自定对联</div>
+            <div style="position: absolute; right: 0dp; top: 0dp; width: 72dp; height: 72dp;">
+                <div class="txt" style="text-align: center; line-height: 72dp; font-size: 40dp; color: #5a3316ff;">×</div>
+            </div>
+            <div class="txt" style="position: absolute; left: 30dp; top: 66dp; font-size: 24dp; color: #4a2c14ff;">上联</div>
+            <div class="txt" style="position: absolute; left: 150dp; top: 66dp; font-size: 24dp; color: #4a2c14ff;">下联</div>
+            <div class="txt" style="position: absolute; left: 240dp; top: 66dp; width: 286dp; font-size: 18dp; color: #6b4a28ff;">点字格填字 · 点已填的格移除</div>
+
+            <div style="position: absolute; left: 30dp; top: 112dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps0}}</div>
+            </div>
+            <div style="position: absolute; left: 30dp; top: 164dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps1}}</div>
+            </div>
+            <div style="position: absolute; left: 30dp; top: 216dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps2}}</div>
+            </div>
+            <div style="position: absolute; left: 30dp; top: 268dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps3}}</div>
+            </div>
+            <div style="position: absolute; left: 30dp; top: 320dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps4}}</div>
+            </div>
+            <div style="position: absolute; left: 150dp; top: 112dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps5}}</div>
+            </div>
+            <div style="position: absolute; left: 150dp; top: 164dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps6}}</div>
+            </div>
+            <div style="position: absolute; left: 150dp; top: 216dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps7}}</div>
+            </div>
+            <div style="position: absolute; left: 150dp; top: 268dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps8}}</div>
+            </div>
+            <div style="position: absolute; left: 150dp; top: 320dp; width: 44dp; height: 44dp; background-color: #a82418ff; border: 2dp #5a3316ff; border-radius: 8dp;">
+                <div class="txt" style="text-align: center; line-height: 40dp; font-size: 28dp; color: #160c08ff;">{{cps9}}</div>
+            </div>
+
+            <div style="position: absolute; left: 236dp; top: 112dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">财</div>
+            </div>
+            <div style="position: absolute; left: 278dp; top: 112dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">源</div>
+            </div>
+            <div style="position: absolute; left: 320dp; top: 112dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">通</div>
+            </div>
+            <div style="position: absolute; left: 362dp; top: 112dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">四</div>
+            </div>
+            <div style="position: absolute; left: 404dp; top: 112dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">海</div>
+            </div>
+            <div style="position: absolute; left: 446dp; top: 112dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">春</div>
+            </div>
+            <div style="position: absolute; left: 488dp; top: 112dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">色</div>
+            </div>
+            <div style="position: absolute; left: 236dp; top: 154dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">满</div>
+            </div>
+            <div style="position: absolute; left: 278dp; top: 154dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">人</div>
+            </div>
+            <div style="position: absolute; left: 320dp; top: 154dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">间</div>
+            </div>
+            <div style="position: absolute; left: 362dp; top: 154dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">岁</div>
+            </div>
+            <div style="position: absolute; left: 404dp; top: 154dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">平</div>
+            </div>
+            <div style="position: absolute; left: 446dp; top: 154dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">安</div>
+            </div>
+            <div style="position: absolute; left: 488dp; top: 154dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">日</div>
+            </div>
+            <div style="position: absolute; left: 236dp; top: 196dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">年</div>
+            </div>
+            <div style="position: absolute; left: 278dp; top: 196dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">如</div>
+            </div>
+            <div style="position: absolute; left: 320dp; top: 196dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">意</div>
+            </div>
+            <div style="position: absolute; left: 362dp; top: 196dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">福</div>
+            </div>
+            <div style="position: absolute; left: 404dp; top: 196dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">喜</div>
+            </div>
+            <div style="position: absolute; left: 446dp; top: 196dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">乐</div>
+            </div>
+            <div style="position: absolute; left: 488dp; top: 196dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">吉</div>
+            </div>
+            <div style="position: absolute; left: 236dp; top: 238dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">祥</div>
+            </div>
+            <div style="position: absolute; left: 278dp; top: 238dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">富</div>
+            </div>
+            <div style="position: absolute; left: 320dp; top: 238dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">贵</div>
+            </div>
+            <div style="position: absolute; left: 362dp; top: 238dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">华</div>
+            </div>
+            <div style="position: absolute; left: 404dp; top: 238dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">荣</div>
+            </div>
+            <div style="position: absolute; left: 446dp; top: 238dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">金</div>
+            </div>
+            <div style="position: absolute; left: 488dp; top: 238dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">银</div>
+            </div>
+            <div style="position: absolute; left: 236dp; top: 280dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">宝</div>
+            </div>
+            <div style="position: absolute; left: 278dp; top: 280dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">丰</div>
+            </div>
+            <div style="position: absolute; left: 320dp; top: 280dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">收</div>
+            </div>
+            <div style="position: absolute; left: 362dp; top: 280dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">鱼</div>
+            </div>
+            <div style="position: absolute; left: 404dp; top: 280dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">虾</div>
+            </div>
+            <div style="position: absolute; left: 446dp; top: 280dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">旺</div>
+            </div>
+            <div style="position: absolute; left: 488dp; top: 280dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">一</div>
+            </div>
+            <div style="position: absolute; left: 236dp; top: 322dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">竿</div>
+            </div>
+            <div style="position: absolute; left: 278dp; top: 322dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">钓</div>
+            </div>
+            <div style="position: absolute; left: 320dp; top: 322dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">水</div>
+            </div>
+            <div style="position: absolute; left: 362dp; top: 322dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">篓</div>
+            </div>
+            <div style="position: absolute; left: 404dp; top: 322dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">装</div>
+            </div>
+            <div style="position: absolute; left: 446dp; top: 322dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">鳞</div>
+            </div>
+            <div style="position: absolute; left: 488dp; top: 322dp; width: 38dp; height: 38dp; background-color: #e6c488ff; border: 1dp #6e4523ff; border-radius: 6dp;">
+                <div class="txt" style="text-align: center; line-height: 36dp; font-size: 24dp; color: #4a2c14ff;">兴</div>
+            </div>
+
+            <div style="position: absolute; left: 236dp; top: 572dp; width: 140dp; height: 48dp; background-color: #c8b088ff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                <div class="txt" style="text-align: center; line-height: 44dp; font-size: 24dp; color: #4a2c14ff;">清空</div>
+            </div>
+            <div style="position: absolute; left: 386dp; top: 572dp; width: 140dp; height: 48dp;">
+                <div data-if="cpFull" style="position: absolute; left: 0dp; top: 0dp; width: 140dp; height: 48dp; background-color: #f0b45aff; border: 2dp #5a3316ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 44dp; font-size: 24dp; color: #3a2410ff;">确定</div>
+                </div>
+                <div data-if="cpPart" style="position: absolute; left: 0dp; top: 0dp; width: 140dp; height: 48dp; background-color: #b8a68aff; border: 2dp #6e4523ff; border-radius: 9dp;">
+                    <div class="txt" style="text-align: center; line-height: 44dp; font-size: 24dp; color: #4a3a24ff;">确定</div>
+                </div>
             </div>
         </div>
     </div>

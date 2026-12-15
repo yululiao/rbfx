@@ -61,7 +61,8 @@
 				"URHO3D_NAVIGATION",
 				"URHO3D_IK",
 				"URHO3D_UI",
-				"URHO3D_SYSTEMUI"
+				"URHO3D_SYSTEMUI",
+				"URHO3D_TIMELINE"
 			],
 			"Douyin": {},
 			"EmsdkRoot": "D:/GameEngines/emsdk",

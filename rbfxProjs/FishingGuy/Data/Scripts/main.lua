@@ -14,12 +14,15 @@ local Config = require("game.Config")
 local World = require("game.World")
 local Audio = require("game.Audio")
 local Inventory = require("game.Inventory")
+local Shop = require("game.Shop")
+local Save = require("game.Save")
 local Line = require("game.Line")
 local PowerBar = require("game.PowerBar")
 local Player = require("game.Player")
 local Cast = require("game.Cast")
 local Reel = require("game.Reel")
 local Hud = require("game.Hud")
+local Couplet = require("game.Couplet")
 
 local renderer = GetSubsystem("Renderer")
 local input = GetSubsystem("Input")
@@ -71,13 +74,15 @@ local uiScale = Config.ComputeUIScale(canvasW, canvasH)
 ----------------------------------------------------------------------
 local audio = Audio.Build(scene)
 local inv = Inventory.Build()
+local shop = Shop.Build(inv)
 World.Build(scene)
 local player = Player.Build(scene)
+local couplet = Couplet.Build(scene)
 local line = Line.Build(scene)
 local powerBar = PowerBar.Build(scene)
 local caster = Cast.Build(scene, audio, line)
 local reel = Reel.Build()
-local hud = Hud.Build(scene, inv)
+local hud = Hud.Build(scene, inv, shop)
 
 if rmlUi then
     rmlUi:SetScale(uiScale)
@@ -85,7 +90,30 @@ end
 World.FitCamera(camera, canvasW, canvasH)
 hud:Layout(canvasW, canvasH, uiScale)
 hud:SyncInventory()
+hud:SyncGold()
 audio:BgmStart()
+
+-- 读档：金币/背包/装备档位/对联（档位读档会重推 REEL_BAR_RATIO 等全局数值）
+local saved = Save.Load()
+if saved then
+    inv:LoadState({ gold = saved.gold, slots = saved.slots })
+    shop:LoadState(saved.gear)
+    shop:LoadCoupletState(saved.couplet)
+    hud:SyncInventory()
+    hud:SyncGold()
+    couplet:Apply(shop:CurrentCouplet())
+end
+
+--- 金币、背包、装备或对联变了就落盘（调用点都在变更后的分支里）
+local function SaveNow()
+    Save.Save({
+        gold = inv:Gold(),
+        slotCount = Config.SLOT_COUNT,
+        slots = inv:SaveState().slots,
+        gear = shop:SaveState(),
+        couplet = shop:CoupletSaveState(),
+    })
+end
 if camera then
     SetViewport(0, scene, camera)
 end
@@ -97,7 +125,7 @@ local HINT_FAR = "点击地面走到水塘边"
 local HINT_NEAR = "到了 · 朝水面滑动即可抛竿"
 local HINT_WAIT = "等口… 叹号一亮就点屏"
 local HINT_BITE = "上钩了！点屏开始拉杆"
-local HINT_REEL = "按住屏幕上下拖：绿区罩住鱼标就能收线"
+local HINT_REEL = "点按让绿区上浮、松手下坠，节奏点按罩住鱼标"
 local HINT_FULL = "背包满了（同种鱼叠一格），点顶部的格子看看收获"
 
 --- 站定后的提示：只有真能下竿时才提抛竿，否则新人会对着院子乱滑
@@ -215,7 +243,7 @@ local function OnSlotTap(i)
         return
     end
     audio:Click()
-    hud:ShowCard(rec.fish, rec.count, rec.maxW)
+    hud:ShowCard(i, rec)
 end
 
 local function PointerDown(x, y)
@@ -224,11 +252,105 @@ local function PointerDown(x, y)
         hud:HideCard()
         audio:Click()
         return "ui"
+    elseif hit == "sell" then
+        local fishIdx, count, gain = inv:Sell(hud:CardSlot())
+        if fishIdx then
+            hud:HideCard()
+            hud:SyncInventory()
+            hud:SyncGold()
+            hud:Toast(string.format("卖出 %s %d 条 +%d 金币", Config.FISH[fishIdx].name, count, gain), 2.2)
+            SaveNow()
+        end
+        audio:Click()
+        return "ui"
     elseif hit == "reel" then
-        reel:SetZoneCenter(hud:ZoneCenterFromCanvasY(y))
+        reel:SetHeld(true)
         return "reel"
+    elseif hit == "bag" then
+        hud:ToggleBag()
+        audio:Click()
+        return "ui"
     elseif hit and hit:sub(1, 4) == "slot" then
         OnSlotTap(tonumber(hit:sub(5)) + 1)
+        return "ui"
+    elseif hit == "shopopen" then
+        hud:ShowShop(true)
+        audio:Click()
+        return "ui"
+    elseif hit == "shopclose" then
+        hud:ShowShop(false)
+        audio:Click()
+        return "ui"
+    elseif hit == "shop" then
+        return "ui"
+    elseif hit == "shopgear" or hit == "shopcouplet" then
+        hud:SetShopTab(hit == "shopgear" and "gear" or "couplet")
+        audio:Click()
+        return "ui"
+    elseif hit == "cpcustom" then
+        hud:ShowCpCustom(true)
+        audio:Click()
+        return "ui"
+    elseif hit == "cpclose" then
+        hud:ShowCpCustom(false)
+        audio:Click()
+        return "ui"
+    elseif hit == "cpclear" then
+        hud:CpClear()
+        audio:Click()
+        return "ui"
+    elseif hit == "cpok" then
+        local right, left = hud:CpTexts()
+        if right and left then
+            shop:SetCustomCouplet(right, left)
+            couplet:Apply(right, left)
+            hud:ShowCpCustom(false)
+            hud:RefreshCouplet()
+            hud:Toast("对联换好了", 1.8)
+            SaveNow()
+        end
+        audio:Click()
+        return "ui"
+    elseif hit and hit:sub(1, 6) == "cpslot" then
+        hud:CpRemoveSlot(tonumber(hit:sub(7)))
+        audio:Click()
+        return "ui"
+    elseif hit and hit:sub(1, 7) == "cpglyph" then
+        hud:CpAppend(Config.COUPLET_GLYPH_CHARS[tonumber(hit:sub(8)) + 1])
+        audio:Click()
+        return "ui"
+    elseif hit == "cp" then
+        return "ui"
+    elseif hit and hit:sub(1, 5) == "cpuse" then
+        local p = Config.COUPLET_PRESETS[tonumber(hit:sub(6)) + 1]
+        if p and not shop:IsCoupletCurrent(p.key) then
+            local res = shop:OwnedPreset(p.key) and shop:UsePreset(p.key) or shop:TryBuyPreset(p.key)
+            if res == "ok" then
+                couplet:Apply(shop:CurrentCouplet())
+                hud:RefreshCouplet()
+                hud:SyncGold()
+                hud:Toast(string.format("对联换好：%s", p.name), 1.8)
+                SaveNow()
+            elseif res == "gold" then
+                hud:Toast("金币不足", 1.5)
+            end
+        end
+        audio:Click()
+        return "ui"
+    elseif hit and hit:sub(1, 7) == "shopbuy" then
+        local key = Config.GEAR_ORDER[tonumber(hit:sub(8)) + 1]
+        local res = shop:TryBuy(key)
+        if res == "ok" then
+            hud:RefreshShop()
+            hud:SyncGold()
+            hud:Toast(string.format("%s升到 %d 档", Config.GEAR[key].name, shop:GearTier(key)), 2.0)
+            SaveNow()
+        elseif res == "gold" then
+            hud:Toast("金币不足", 1.5)
+        elseif res == "max" then
+            hud:Toast("已经满级了", 1.5)
+        end
+        audio:Click()
         return "ui"
     end
     if caster:IsBiting() then
@@ -242,7 +364,7 @@ local function UpdatePointer()
     if ptr then
         local x, y = FindPointer(ptr.id)
         if not x then
-            -- 抬起：world 模式在这里才决定是走还是抛
+            -- 抬起：world 模式在这里才决定是走还是抛；reel 松手进自由落体
             if ptr.mode == "world" then
                 powerBar:Hide()
                 local dx, dy = ptr.x - ptr.x0, ptr.y - ptr.y0
@@ -251,14 +373,14 @@ local function UpdatePointer()
                 else
                     OnWorldSwipe(ptr.x0, ptr.y0, ptr.x, ptr.y)
                 end
+            elseif ptr.mode == "reel" and reel.active then
+                reel:Release()
             end
             ptr = nil
             return
         end
         ptr.x, ptr.y = x, y
-        if ptr.mode == "reel" and reel.active then
-            reel:SetZoneCenter(hud:ZoneCenterFromCanvasY(y))
-        elseif ptr.mode == "world" then
+        if ptr.mode == "world" then
             -- 拖过点击阈值就开始显蓄力条，力度和出手用同一份算法算
             local dx, dy = x - ptr.x0, y - ptr.y0
             if math.sqrt(dx * dx + dy * dy) < Config.TAP_MAX_PX or caster:IsActive() then
@@ -330,6 +452,7 @@ local function Update(dt)
                 audio:Catch()
                 hud:SyncInventory()
                 hud:Toast(string.format("钓上 %s %.1f 斤", Config.FISH[idx].name, weight), 2.2)
+                SaveNow()
                 EndReel()
             else
                 audio:Fail()
