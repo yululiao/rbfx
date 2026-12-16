@@ -411,6 +411,10 @@ void RegisterGraphicsBindings(sol::state& lua, Context* context)
                 return texture->SetSize(width, height, static_cast<TextureFormat>(format),
                     TextureFlags{static_cast<TextureFlag>(flags.value_or(0))}, multiSample.value_or(1));
             })
+            // CPU readback of a rendered render target (call from the EndViewRender handler).
+            LUA_MEMBER_FUNC_RAW(GetImage, [](Texture2D* texture) -> SharedPtr<Image> {
+                return texture ? texture->GetImage() : nullptr;
+            })
         );
     }
     RegisterLuaObjectWrapper<Texture2D>();
@@ -422,6 +426,16 @@ void RegisterGraphicsBindings(sol::state& lua, Context* context)
             sol::no_constructor
             LUA_MEMBER_FUNC(SetViewport)
             LUA_MEMBER_FUNC(GetViewport)
+            // Manual update control for offline baking (FlipbookBaker pattern):
+            // mode 0 = SURFACE_MANUALUPDATE, 1 = SURFACE_UPDATEVISIBLE, 2 = SURFACE_UPDATEALWAYS.
+            LUA_MEMBER_FUNC_RAW(SetUpdateMode, [](RenderSurface* surface, int mode) {
+                if (surface)
+                    surface->SetUpdateMode(static_cast<RenderSurfaceUpdateMode>(mode));
+            })
+            LUA_MEMBER_FUNC_RAW(QueueUpdate, [](RenderSurface* surface) {
+                if (surface)
+                    surface->QueueUpdate();
+            })
         );
     }
 

@@ -6,6 +6,11 @@
 --     轻推走路、推满跑步（速度随摇杆行程线性变化）。
 --   * 视角：未被摇杆/跳跃键占用的指针在屏幕上拖拽即可环绕旋转（yaw/pitch），滚轮缩放距离。
 --   * 跳跃：右下跳跃键（core/JumpButton.lua），桌面空格等效。
+--   * 小地图：右上角城市俯视图（UI/CityMap.png，真实渲染图，由编辑器侧
+--     插件 EditorScripts/CityMapBake.lua 离线烘焙，与游戏运行无关）的局部窗口，
+--     以玩家为中心（CONFIG.MM_SPAN 世界单位），黄点固定中心、地图跟人滑动；
+--     点小地图开全屏大地图（可拖动平移、双指捏合/滚轮缩放），面板内轻点或
+--     面板外新按压关闭，开图时不转视角。
 --   * 落地/挡墙/相机防穿墙：场景没有物理碰撞体，全部用 Octree 三角射线（探测时临时
 --     屏蔽主角模型的 View Mask，避免射线打到自己）；没探到地面时兜底 y=0 平面。
 --
@@ -46,6 +51,11 @@ local CONFIG = {
     CAM_OCCLUSION_PAD = 0.4,             -- 相机被墙挡住后离墙留的距离
     ANIM_RUN_SPEED = 4.0,                -- Run 动画自然速度对应的移动速度（调步伐快慢）
     ANIM_WALK_SPEED = 1.6,
+    -- 城市地图（UI/CityMap.png 俯视图）覆盖的世界范围：必须是正方形（离线烘焙
+    -- 渲染目标就是正方形，相机中心/正交半高都由这四个值推出，与
+    -- EditorScripts/CityMapBake.lua 同步）。玩家标记与手势都按这个范围换算。
+    MAP_BOUNDS = { left = -1300.0, right = 1450.0, topZ = 1390.0, bottomZ = -1360.0 },
+    MM_SPAN = 300.0,                     -- 小地图局部窗口显示的世界范围（越小越放大）
 }
 
 local ANIM_DIR = "Models/hero/FBX/Characters_Sam.fbx.d/Models/Characters_Sam_CharacterArmature"
@@ -153,15 +163,40 @@ local function RaycastIgnoreSelf(ray, maxDist)
 end
 
 ----------------------------------------------------------------------
--- HUD：摇杆环/帽 + 跳跃键（纯绘制，pointer-events:none；输入由 Lua 直读）
+-- HUD：摇杆环/帽 + 跳跃键 + 小地图/大地图（纯绘制，pointer-events:none；输入由 Lua 直读）
 ----------------------------------------------------------------------
-local HUD = { stickTransform = "translate(0px, 0px)", jumpHeld = false }
+local HUD = {
+    stickTransform = "translate(0px, 0px)",
+    jumpHeld = false,
+    mapReady = false,
+    mapOpen = false,
+    mapImgRml = "",                    -- 大地图全图 <img>，贴图就绪后注入
+    mmImgRml = "",                      -- 小地图局部窗口 <img>（尺寸/位置由 data-style 回写）
+    mmSize = "140px",                   -- 小地图 img 布局边长（px）
+    mmLeft = "0px",                     -- 小地图 img 相对面板左上角的位置（px）
+    mmTop = "0px",
+    bigMark = "translate(-100px, -100px)",     -- 大地图玩家标记，藏在画面外直到图就绪
+    bmW = "",                            -- 大地图面板边长（px），随画布尺寸变
+    bmH = "",
+    bmView = "translate(0px, 0px) scale(1)",   -- 大地图内容平移/缩放
+}
 local hudComp = scene:CreateComponent("LuaRmlUIComponent")
 hudComp:SetHandlers({
     onInit = function(w)
         HUD.w = w
         w:BindReadonlyProperty("stickTransform", function() return HUD.stickTransform end)
         w:BindReadonlyProperty("jumpHeld", function() return HUD.jumpHeld end)
+        w:BindReadonlyProperty("mapReady", function() return HUD.mapReady end)
+        w:BindReadonlyProperty("mapOpen", function() return HUD.mapOpen end)
+        w:BindReadonlyProperty("mapImgRml", function() return HUD.mapImgRml end)
+        w:BindReadonlyProperty("mmImgRml", function() return HUD.mmImgRml end)
+        w:BindReadonlyProperty("mmSize", function() return HUD.mmSize end)
+        w:BindReadonlyProperty("mmLeft", function() return HUD.mmLeft end)
+        w:BindReadonlyProperty("mmTop", function() return HUD.mmTop end)
+        w:BindReadonlyProperty("bigMark", function() return HUD.bigMark end)
+        w:BindReadonlyProperty("bmW", function() return HUD.bmW end)
+        w:BindReadonlyProperty("bmH", function() return HUD.bmH end)
+        w:BindReadonlyProperty("bmView", function() return HUD.bmView end)
     end,
 })
 hudComp:SetResource("UI/PlayerHud.rml")
@@ -170,6 +205,31 @@ local function DirtyHud(name)
     if HUD.w then
         HUD.w:MarkDirty(name)
     end
+end
+
+----------------------------------------------------------------------
+-- 城市俯视图：Data/UI/CityMap.png，由编辑器侧插件 EditorScripts/CityMapBake.lua
+-- 离线烘焙（项目打开时自动跑，与游戏运行无关）。这里只负责显示：贴图在就
+-- 注入 <img>，不在就提示。
+----------------------------------------------------------------------
+-- img 的 src 相对 RML 文档目录（PlayerHud.rml 在 UI/ 下）解析，所以只写文件名。
+-- 小地图的 img 不走 transform 缩放而是布局尺寸：渲染后端会把带 scale 的元素
+-- 的 scissor 裁剪矩形一起放大（RmlRenderer TransformScissorRect），图会铺满全屏
+local MAP_IMG_RML = '<img src="CityMap.png"/>'
+local MM_IMG_RML = '<img src="CityMap.png" data-style-width="mmSize"' ..
+    ' data-style-height="mmSize" data-style-left="mmLeft" data-style-top="mmTop"/>'
+if GetResource("Texture2D", "UI/CityMap.png") then
+    HUD.mapReady = true
+    HUD.mapImgRml = MAP_IMG_RML
+    HUD.mmImgRml = MM_IMG_RML
+    -- 文档已随 SetResource 加载、onInit 已绑定初始值，之后改值必须 MarkDirty
+    -- 才会触发 data-if / data-rml 重算，否则小地图永不出现
+    DirtyHud("mapReady")
+    DirtyHud("mapImgRml")
+    DirtyHud("mmImgRml")
+else
+    print("CityLife city map texture missing: Data/UI/CityMap.png " ..
+        "（由 EditorScripts/CityMapBake.lua 烘焙生成）")
 end
 
 -- dp 基础值与 PlayerHud.rml 同一套
@@ -197,6 +257,28 @@ local uiScale = math.max(0.6, math.min(1.6, math.min(canvasW, canvasH) / 900.0))
 if rmlUi then
     rmlUi:SetScale(uiScale)
 end
+
+-- 大地图面板边长（画布像素）：占画布短边 85%，变化时经 data-style 灌给 #bm_panel
+local BM_PANEL_PX = 0
+local function UpdateBmPanelSize()
+    local p = math.floor(math.min(canvasW, canvasH) * 0.85 + 0.5)
+    if p < 240 then
+        p = 240
+    end
+    if p ~= BM_PANEL_PX then
+        BM_PANEL_PX = p
+        local s = string.format("%dpx", p)
+        if HUD.bmW ~= s then
+            HUD.bmW = s
+            DirtyHud("bmW")
+        end
+        if HUD.bmH ~= s then
+            HUD.bmH = s
+            DirtyHud("bmH")
+        end
+    end
+end
+UpdateBmPanelSize()
 
 local joystick = nil
 local jumpBtn = nil
@@ -226,6 +308,288 @@ end
 BuildInput()
 
 ----------------------------------------------------------------------
+-- 地图：点小地图开大地图。大地图可拖动平移、双指捏合/滚轮缩放
+-- （适配倍率的 0.35~10 倍），面板内轻点或面板外新按压关闭。
+-- 判定同摇杆/跳跃：直读 Input；开图期间视角拖拽停用。
+----------------------------------------------------------------------
+-- dp 基础值与 PlayerHud.rml 的 #minimap / #bm_panel 同一套
+local MM_BASE = { right = 24.0, top = 24.0, size = 140.0 }
+local BM_BASE = { size = 440.0, mark = 20.0 }   -- 大地图内容基准边长（dp），实际显示由 bmView 缩放
+local MOUSE_ID = -1
+
+local mapView = { s = 1.0, tx = 0.0, ty = 0.0 }  -- #bm_view 的缩放/平移（面板局部 px）
+local mapPtrs = {}       -- 参与大地图手势的指针 id -> { x, y, sx, sy, moved }
+local mapPinching = false
+
+local prevTouchIds = {}
+local prevMouseLeft = false
+
+local function MapToggleRectHit(x, y)
+    local s = MM_BASE.size * uiScale
+    local r = MM_BASE.right * uiScale
+    local t = MM_BASE.top * uiScale
+    return x >= canvasW - r - s and x <= canvasW - r and y >= t and y <= t + s
+end
+
+local function CloseBigMap()
+    HUD.mapOpen = false
+    mapPtrs = {}
+    mapPinching = false
+    DirtyHud("mapOpen")
+end
+
+local function MapContentSpan()
+    return BM_BASE.size * uiScale
+end
+
+-- 缩放范围：适配（正好铺满面板）的 0.35~10 倍
+local function ClampMapScale(s)
+    local s0 = BM_PANEL_PX / MapContentSpan()
+    return math.max(s0 * 0.35, math.min(s0 * 10.0, s))
+end
+
+-- 绕面板局部坐标 (cx, cy) 缩放 k 倍（该点对应的内容保持在原屏幕位置）
+local function ZoomMapAbout(cx, cy, k)
+    local newS = ClampMapScale(mapView.s * k)
+    local realK = newS / mapView.s
+    if realK == 1.0 then
+        return
+    end
+    mapView.tx = cx - (cx - mapView.tx) * realK
+    mapView.ty = cy - (cy - mapView.ty) * realK
+    mapView.s = newS
+end
+
+-- 平移范围：地图内容始终与面板有交集（比面板小就居中）
+local function ClampMapPan()
+    local span = MapContentSpan() * mapView.s
+    if span <= BM_PANEL_PX then
+        mapView.tx = (BM_PANEL_PX - span) * 0.5
+        mapView.ty = (BM_PANEL_PX - span) * 0.5
+    else
+        mapView.tx = math.max(BM_PANEL_PX - span, math.min(0.0, mapView.tx))
+        mapView.ty = math.max(BM_PANEL_PX - span, math.min(0.0, mapView.ty))
+    end
+end
+
+local function UpdateMapGesture()
+    -- 面板是 flex 居中的正方形，算它在画布上的左上角
+    local ox = (canvasW - BM_PANEL_PX) * 0.5
+    local oy = (canvasH - BM_PANEL_PX) * 0.5
+    local stickId = joystick:GetPointerId()
+    local jumpId = jumpBtn:GetPointerId()
+    local active = {}     -- 本帧参与手势的指针 id -> { x, y }
+    local numTouches = input:GetNumTouches()
+    for i = 0, numTouches - 1 do
+        local touch = input:GetTouch(i)
+        if touch and touch.touchID ~= stickId and touch.touchID ~= jumpId then
+            active[touch.touchID] = { x = touch.position.x, y = touch.position.y }
+        end
+    end
+    if input:GetMouseButtonDown(MOUSEB.LEFT) and stickId ~= MOUSE_ID and jumpId ~= MOUSE_ID then
+        local m = input:GetMousePosition()
+        active[MOUSE_ID] = { x = m.x, y = m.y }
+    end
+
+    -- 新指针：落在面板外 → 关图；面板内 → 进入拖动
+    for id, pos in pairs(active) do
+        if not mapPtrs[id] then
+            local inPanel = pos.x >= ox and pos.x <= ox + BM_PANEL_PX
+                and pos.y >= oy and pos.y <= oy + BM_PANEL_PX
+            if not inPanel then
+                CloseBigMap()
+                return
+            end
+            mapPtrs[id] = { x = pos.x, y = pos.y, sx = pos.x, sy = pos.y, moved = false }
+        end
+    end
+    -- 松开的指针：全程没怎么动 → 是轻点，关图
+    for id, ptr in pairs(mapPtrs) do
+        if not active[id] then
+            if not ptr.moved then
+                CloseBigMap()
+                return
+            end
+            mapPtrs[id] = nil
+        end
+    end
+
+    local ids = {}
+    for id in pairs(mapPtrs) do
+        ids[#ids + 1] = id
+    end
+    if #ids >= 2 then
+        -- 双指捏合：绕质心按距离比缩放，质心位移平移
+        local ida, idb = ids[1], ids[2]
+        local a, b = mapPtrs[ida], mapPtrs[idb]
+        local pa, pb = active[ida], active[idb]
+        local d0 = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2)
+        local d1 = math.sqrt((pa.x - pb.x) ^ 2 + (pa.y - pb.y) ^ 2)
+        if d0 > 1.0 and d1 > 1.0 then
+            local c0x, c0y = (a.x + b.x) * 0.5, (a.y + b.y) * 0.5
+            local c1x, c1y = (pa.x + pb.x) * 0.5, (pa.y + pb.y) * 0.5
+            ZoomMapAbout(c0x - ox, c0y - oy, d1 / d0)
+            mapView.tx = mapView.tx + (c1x - c0x)
+            mapView.ty = mapView.ty + (c1y - c0y)
+        end
+        for _, id in ipairs(ids) do
+            local ptr = mapPtrs[id]
+            local p = active[id]
+            if math.abs(p.x - ptr.sx) + math.abs(p.y - ptr.sy) > 12.0 then
+                ptr.moved = true
+            end
+            ptr.x, ptr.y = p.x, p.y
+        end
+        mapPinching = true
+    elseif #ids == 1 then
+        local id = ids[1]
+        local ptr = mapPtrs[id]
+        local p = active[id]
+        if mapPinching then
+            -- 双指回到单指：只重置基点，不判轻点（避免捏合完松手误关图）
+            ptr.x, ptr.y = p.x, p.y
+            ptr.moved = true
+            mapPinching = false
+        else
+            -- 单指/鼠标拖动 = 平移
+            mapView.tx = mapView.tx + (p.x - ptr.x)
+            mapView.ty = mapView.ty + (p.y - ptr.y)
+            if math.abs(p.x - ptr.sx) + math.abs(p.y - ptr.sy) > 12.0 then
+                ptr.moved = true
+            end
+            ptr.x, ptr.y = p.x, p.y
+        end
+    else
+        mapPinching = false
+    end
+
+    -- 滚轮缩放：绕指针位置（不在面板内则绕面板中心）
+    local wheel = input:GetMouseMoveWheel()
+    if wheel ~= 0 then
+        local m = input:GetMousePosition()
+        local cx, cy = m.x - ox, m.y - oy
+        if cx < 0.0 or cy < 0.0 or cx > BM_PANEL_PX or cy > BM_PANEL_PX then
+            cx, cy = BM_PANEL_PX * 0.5, BM_PANEL_PX * 0.5
+        end
+        ZoomMapAbout(cx, cy, 1.2 ^ wheel)
+    end
+end
+
+local function UpdateMapToggle()
+    local mouseLeft = input:GetMouseButtonDown(MOUSEB.LEFT)
+    if HUD.mapOpen then
+        UpdateMapGesture()
+        -- 手势期间也刷新按压状态，避免关图瞬间把还按着的指针当成“新按下”
+        local ids = {}
+        local numTouches = input:GetNumTouches()
+        for i = 0, numTouches - 1 do
+            local touch = input:GetTouch(i)
+            if touch then
+                ids[touch.touchID] = true
+            end
+        end
+        prevTouchIds = ids
+        prevMouseLeft = mouseLeft
+        return
+    end
+
+    -- 图关着：新按下且未被摇杆/跳跃占用的指针，点在小地图矩形里就开图
+    local openPress = nil
+    local ids = {}
+    local numTouches = input:GetNumTouches()
+    for i = 0, numTouches - 1 do
+        local touch = input:GetTouch(i)
+        if touch then
+            ids[touch.touchID] = true
+            if not prevTouchIds[touch.touchID]
+                and touch.touchID ~= joystick:GetPointerId() and touch.touchID ~= jumpBtn:GetPointerId() then
+                openPress = { x = touch.position.x, y = touch.position.y }
+            end
+        end
+    end
+    if mouseLeft and not prevMouseLeft
+        and joystick:GetPointerId() ~= MOUSE_ID and jumpBtn:GetPointerId() ~= MOUSE_ID then
+        local m = input:GetMousePosition()
+        openPress = { x = m.x, y = m.y }
+    end
+    prevTouchIds = ids
+    prevMouseLeft = mouseLeft
+
+    if openPress and HUD.mapReady and MapToggleRectHit(openPress.x, openPress.y) then
+        HUD.mapOpen = true
+        DirtyHud("mapOpen")
+        -- 开图瞬间还按着的未占用指针全部记为“已拖动”，避免被当成面板外新按压立即关图
+        local stickId = joystick:GetPointerId()
+        local jumpId = jumpBtn:GetPointerId()
+        local numT = input:GetNumTouches()
+        for i = 0, numT - 1 do
+            local touch = input:GetTouch(i)
+            if touch and touch.touchID ~= stickId and touch.touchID ~= jumpId then
+                mapPtrs[touch.touchID] = {
+                    x = touch.position.x, y = touch.position.y,
+                    sx = touch.position.x, sy = touch.position.y, moved = true,
+                }
+            end
+        end
+        if mouseLeft and stickId ~= MOUSE_ID and jumpId ~= MOUSE_ID then
+            local m = input:GetMousePosition()
+            mapPtrs[MOUSE_ID] = { x = m.x, y = m.y, sx = m.x, sy = m.y, moved = true }
+        end
+    end
+end
+
+-- 地图内容回写（图上北 = +Z = 烘焙相机 yaw 0 正前方）：
+--   小地图是局部窗口：img 用布局尺寸放大到 MM_SPAN 世界单位、平移到玩家位置
+--   居中，黄点固定在窗口中心不动、地图跟着人走（全图 140dp 时点每秒才挪
+--   0.26dp，肉眼看不见）。
+--   大地图是全图 + 玩家标记按比例位置。
+local function UpdateMapMarkers()
+    if not HUD.mapReady then
+        return
+    end
+    local p = heroNode:GetPosition()
+    local b = CONFIG.MAP_BOUNDS
+    -- 烘焙图是以 bounds 中心为中心、边长 = max(X,Z 跨度) 的正方形（正交相机半高取大者），
+    -- 世界 → 图比例按中心换算才与图一致；MAP_BOUNDS 是正方形时与按 left/topZ 换算等价
+    local spanX = b.right - b.left
+    local spanZ = b.topZ - b.bottomZ
+    local span = math.max(spanX, spanZ)
+    local cx = (b.left + b.right) * 0.5
+    local cz = (b.topZ + b.bottomZ) * 0.5
+    local fx = 0.5 + (p.x - cx) / span
+    local fz = 0.5 - (p.z - cz) / span
+
+    local scale = span / CONFIG.MM_SPAN
+    local imgPx = MM_BASE.size * uiScale * scale
+    local half = MM_BASE.size * 0.5 * uiScale
+    local ms = string.format("%.2fpx", imgPx)
+    local ml = string.format("%.2fpx", half - fx * imgPx)
+    local mt = string.format("%.2fpx", half - fz * imgPx)
+    if HUD.mmSize ~= ms then
+        HUD.mmSize = ms
+        DirtyHud("mmSize")
+    end
+    if HUD.mmLeft ~= ml then
+        HUD.mmLeft = ml
+        DirtyHud("mmLeft")
+    end
+    if HUD.mmTop ~= mt then
+        HUD.mmTop = mt
+        DirtyHud("mmTop")
+    end
+
+    local bfx = math.max(0.0, math.min(1.0, fx))
+    local bfz = math.max(0.0, math.min(1.0, fz))
+    local bSize = BM_BASE.size * uiScale
+    local bm = string.format("translate(%.2fpx, %.2fpx)",
+        bfx * bSize - BM_BASE.mark * 0.5 * uiScale, bfz * bSize - BM_BASE.mark * 0.5 * uiScale)
+    if HUD.bigMark ~= bm then
+        HUD.bigMark = bm
+        DirtyHud("bigMark")
+    end
+end
+
+----------------------------------------------------------------------
 -- 状态
 ----------------------------------------------------------------------
 local camYaw = 0.0
@@ -252,7 +616,6 @@ end
 ----------------------------------------------------------------------
 -- 视角：未被摇杆/跳跃键认领的指针拖拽旋转相机（触摸优先，鼠标左键兜底）
 ----------------------------------------------------------------------
-local MOUSE_ID = -1
 local function UpdateLook()
     local stickId = joystick:GetPointerId()
     local jumpId = jumpBtn:GetPointerId()
@@ -309,16 +672,22 @@ local function Update(dt)
         joystick:SetRadius(STICK.travel, STICK.grab)
         joystick:SetGrabRect(0.0, h * 0.5, w * 0.5, h)
         jumpBtn:SetCenter(JUMP.cx, JUMP.cy)
+        UpdateBmPanelSize()
     end
 
     -- 输入采样：跳跃键先挑（区域小），摇杆排掉它认领的指针
     jumpBtn:Update(input, joystick:GetPointerId())
     joystick:Update(input, jumpBtn:GetPointerId())
-    UpdateLook()
+    UpdateMapToggle()
+    if HUD.mapOpen then
+        look = nil      -- 大地图开着时不转视角
+    else
+        UpdateLook()
+    end
 
-    -- 滚轮缩放相机距离（桌面便利）
+    -- 滚轮缩放相机距离（桌面便利；大地图开着时滚轮给地图缩放用）
     local wheel = input:GetMouseMoveWheel()
-    if wheel ~= 0 then
+    if wheel ~= 0 and not HUD.mapOpen then
         camDist = math.max(CONFIG.CAM_DIST_MIN, math.min(CONFIG.CAM_DIST_MAX, camDist - wheel * CONFIG.CAM_ZOOM_STEP))
     end
 
@@ -515,6 +884,21 @@ local function Update(dt)
     if HUD.jumpHeld ~= jumpHeld then
         HUD.jumpHeld = jumpHeld
         DirtyHud("jumpHeld")
+    end
+
+    UpdateMapMarkers()
+
+    -- 大地图视图回写：关着时保持适配（正好铺满面板），开着时用手势结果并夹紧
+    if not HUD.mapOpen then
+        mapView.s = BM_PANEL_PX / MapContentSpan()
+        mapView.tx, mapView.ty = 0.0, 0.0
+    else
+        ClampMapPan()
+    end
+    local view = string.format("translate(%.2fpx, %.2fpx) scale(%.4f)", mapView.tx, mapView.ty, mapView.s)
+    if HUD.bmView ~= view then
+        HUD.bmView = view
+        DirtyHud("bmView")
     end
 end
 

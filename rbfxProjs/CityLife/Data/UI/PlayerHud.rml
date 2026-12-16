@@ -1,15 +1,22 @@
 <!--
-    PlayerHud.rml —— 主角操作 HUD：左下虚拟摇杆（外环+帽）+ 右下跳跃键。
+    PlayerHud.rml —— 主角操作 HUD：左下虚拟摇杆（外环+帽）+ 右下跳跃键
+    + 右上小地图 / 全屏大地图。
 
     约定（与 FireGame 的 GameHud.rml 一致）：
       * 绑定节点必须包在 <div data-model="{{__data_model_id}}"> 里（rbfx LuaRmlUIComponent 硬要求）。
       * body class="fullscreen" 且 pointer-events:none：整个 HUD 不吃指针，
-        摇杆/跳跃的输入判定全在 Lua（core/Joystick.lua / core/JumpButton.lua）直读 Input，
-        帽的位置由 main.lua 每帧经 stickTransform 绑定回写。
-      * 几何用 dp（1dp = UI_SCALE 画布像素）；#stick_ring / #jump_ring 的布局数值与
-        main.lua 的 STICK_BASE / JUMP_BASE 是同一套，改一处要同步另一处。
+        摇杆/跳跃/地图开关的输入判定全在 Lua（core/*.lua / main.lua）直读 Input，
+        帽与玩家标记的位置由 main.lua 每帧经 data-style-transform 绑定回写。
+      * 几何用 dp（1dp = UI_SCALE 画布像素）；#stick_ring / #jump_ring / #minimap 的
+        布局数值与 main.lua 的 STICK_BASE / JUMP_BASE / MM_BASE 是同一套，改一处要同步另一处。
       * 跳跃按下态高亮用 data-if="jumpHeld"（内联 style 里不能写 {{}}，RCSS 解析器会崩）。
-      * 不用贴图与字体：环/帽/键都是 border-radius 圆 + 半透明纯色，零资源依赖。
+      * 小地图/大地图内容是同一张城市俯视图 PNG（UI/CityMap.png），由编辑器侧
+        插件 EditorScripts/CityMapBake.lua 离线烘焙。main.lua 启动时贴图在就把
+        <img> 元素经 data-rml 注入（贴图必然已进缓存）。注意 img 的 src 相对
+        本文档目录（UI/）解析，所以只写文件名。小地图是它的局部窗口（以玩家为
+        中心，img 的尺寸/位置由 data-style-width/height/left/top 回写，标记固定
+        中心）；大地图是全图（bmView 平移/缩放），均由 main.lua 回写。
+      * 不用字体：环/帽/键都是 border-radius 圆 + 半透明纯色；地图是唯一贴图。
 -->
 <rml>
 <head>
@@ -49,6 +56,78 @@
             border-radius: 52dp;
             background-color: #ffd166d9;
         }
+        /* 小地图：以玩家为中心的局部窗口（与 main.lua 的 MM_BASE 同步：right/top/size）。
+           图上方向 = 烘焙相机方向（+Z 朝上）；窗口范围 = CONFIG.MM_SPAN 世界单位。
+           img 的 width/height/left/top 由 main.lua 经 data-style 回写（不能用
+           transform scale：渲染后端会把 scissor 裁剪矩形一起放大，图会铺满全屏） */
+        #minimap {
+            position: absolute;
+            right: 24dp; top: 24dp; width: 140dp; height: 140dp;
+            border-radius: 8dp;
+            background-color: #454d55;
+            border: 2dp #ffffff66;
+            overflow: hidden;
+            clip: always;
+        }
+        /* 俯视 PNG（由 data-rml 注入的 <img>）：CSS 尺寸只是兜底，实际尺寸/位置
+           由 data-style-width/height/left/top 每帧回写（放大后的局部窗口） */
+        #minimap img {
+            position: absolute;
+            left: 0dp; top: 0dp;
+            width: 100%; height: 100%;
+            display: block;
+        }
+        /* 小地图玩家标记：固定在窗口中心（地图动、点不动），63 = 140/2 - 14/2 */
+        #mm_mark {
+            position: absolute; left: 63dp; top: 63dp;
+            width: 14dp; height: 14dp; border-radius: 7dp;
+            background-color: #ffd166;
+            border: 2dp #454d55;
+            box-sizing: border-box;
+        }
+        /* 全屏大地图：点小地图打开；拖动平移、双指捏合/滚轮缩放、轻点或
+           点面板外关闭（判定与手势全在 main.lua） */
+        #bigmap {
+            position: absolute; left: 0dp; top: 0dp;
+            width: 100vw; height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            background-color: #000000c0;
+        }
+        /* 大地图面板：边长由 main.lua 经 bmW/bmH 灌入（铺画布短边 85%），440dp 只是兜底；
+           底色 = 地面色 */
+        #bm_panel {
+            position: relative;
+            width: 440dp; height: 440dp;
+            border-radius: 10dp;
+            background-color: #454d55;
+            border: 2dp #ffffff66;
+            flex: 0 0 auto;
+            overflow: hidden;
+            clip: always;   /* 同 #minimap：bmView 放大时布局不 overflow，必须强制裁剪 */
+        }
+        /* 平移/缩放容器：transform 由 main.lua 的 bmView 回写，原点在面板左上角 */
+        #bm_view {
+            position: absolute; left: 0dp; top: 0dp;
+            width: 100%; height: 100%;
+            transform-origin: 0dp 0dp;
+        }
+        /* 大地图玩家标记（位置由 bigMark transform 回写） */
+        #bm_mark {
+            position: absolute; left: 0dp; top: 0dp;
+            width: 20dp; height: 20dp; border-radius: 10dp;
+            background-color: #ffd166;
+            border: 2dp #454d55;
+            box-sizing: border-box;
+        }
+        /* 俯视 PNG（由 data-rml 注入的 <img>）：基准内容 440dp 正方形
+           （与 main.lua 的 BM_BASE.size 同步），#bm_view 的 transform
+           对它整体平移/缩放 */
+        #bm_view img {
+            position: absolute;
+            left: 0dp; top: 0dp;
+            width: 440dp; height: 440dp;
+            display: block;
+        }
     </style>
 </head>
 <body class="fullscreen" style="pointer-events: none;">
@@ -60,6 +139,21 @@
         <div id="jump_ring">
             <div id="jump_disc"></div>
             <div data-if="jumpHeld" id="jump_disc_held"></div>
+        </div>
+        <!-- 小地图（右上角，与 main.lua 的 MM_BASE 同步）：贴图就绪才显示；
+             局部窗口以玩家为中心，img 尺寸/位置由 data-style 回写，标记固定中心 -->
+        <div data-if="mapReady" id="minimap">
+            <div data-rml="mmImgRml"></div>
+            <div id="mm_mark"></div>
+        </div>
+        <!-- 全屏大地图：同一张 PNG；#bm_view 整体平移/缩放（bmView） -->
+        <div data-if="mapOpen" id="bigmap">
+            <div data-style-height="bmH" data-style-width="bmW" id="bm_panel">
+                <div id="bm_view" data-style-transform="bmView">
+                    <div data-rml="mapImgRml"></div>
+                    <div id="bm_mark" data-style-transform="bigMark"></div>
+                </div>
+            </div>
         </div>
     </div>
 </body>
