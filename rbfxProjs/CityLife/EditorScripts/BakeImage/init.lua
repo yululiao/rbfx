@@ -215,7 +215,9 @@ function BakeImage.bake(opts)
     camNode:SetPosition(Vector3(cx, cy, cz) - forward * dist)
     local cam = camNode:CreateComponent("Camera")
     cam:SetOrthographic(true)
-    cam:SetOrthoSize(radius)
+    -- SetOrthoSize 是正交视图的全高（Camera::GetHalfViewSize = orthoSize*0.5），
+    -- 不是半高：要覆盖 bounds 跨度 span = 2*radius，必须传 2*radius
+    cam:SetOrthoSize(radius * 2.0)
     cam:SetNearClip(math.max(0.01, radius * 0.05))
     cam:SetFarClip(dist + extentAlongView + radius * 0.1)
     cam:SetAutoAspectRatio(false)

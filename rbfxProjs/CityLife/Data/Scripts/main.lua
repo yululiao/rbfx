@@ -51,10 +51,12 @@ local CONFIG = {
     CAM_OCCLUSION_PAD = 0.4,             -- 相机被墙挡住后离墙留的距离
     ANIM_RUN_SPEED = 4.0,                -- Run 动画自然速度对应的移动速度（调步伐快慢）
     ANIM_WALK_SPEED = 1.6,
-    -- 城市地图（UI/CityMap.png 俯视图）覆盖的世界范围：必须是正方形（离线烘焙
-    -- 渲染目标就是正方形，相机中心/正交半高都由这四个值推出，与
-    -- EditorScripts/CityMapBake.lua 同步）。玩家标记与手势都按这个范围换算。
-    MAP_BOUNDS = { left = -1300.0, right = 1450.0, topZ = 1390.0, bottomZ = -1360.0 },
+    -- 城市地图（UI/CityMap.png 俯视图）覆盖的世界范围：必须是正方形，与
+    -- EditorScripts/CityMapBake.lua 同步。玩家标记与手势都按这个范围换算。
+    -- 当前值 = 手工裁掉边缘水色后的 900×900 图的真实覆盖（烘焙相机以 bounds
+    -- 中心 (75,15) 为中心、覆盖 1375 单位的 2048 全图上 (574,574)-(1474,1474)
+    -- 像素区域，1375/2048 世界单位/像素反推，已与出生点局部烘焙模板匹配验证）
+    MAP_BOUNDS = { left = -227.13, right = 377.12, topZ = 317.13, bottomZ = -287.12 },
     MM_SPAN = 300.0,                     -- 小地图局部窗口显示的世界范围（越小越放大）
 }
 

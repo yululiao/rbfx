@@ -8,14 +8,16 @@
 --
 -- 重烘：删掉 Data/UI/CityMap.png 再打开项目；或无人值守：
 --   BAKE_INPUT="Scenes/Default.scene" BAKE_OUTPUT="UI/CityMap.png" \
---   BAKE_BOUNDS="-1300 1450 1390 -1360" BAKE_EXIT=1 \
+--   BAKE_BOUNDS="-227.13 377.12 317.13 -287.12" BAKE_EXIT=1 \
 --   Editor.exe "D:/GameEngines/rbfx/rbfxProjs/CityLife"
 -- 也可沿用 CITYLIFE_BAKE_EXIT=1（走本插件的自动烘焙并退出）。
 --
 -- 覆盖范围 = main.lua 的 CONFIG.MAP_BOUNDS（正方形），改一处要同步另一处。
+-- 当前值 = 手工裁剪后的 CityMap.png 的真实覆盖（与裁剪图逐像素对齐验证过）；
+-- 重烘按这个范围渲染，覆盖与裁剪图一致、内容更满。
 --
 
-local MAP_BOUNDS = { left = -1300.0, right = 1450.0, topZ = 1390.0, bottomZ = -1360.0 }
+local MAP_BOUNDS = { left = -227.13, right = 377.12, topZ = 317.13, bottomZ = -287.12 }
 
 if os.getenv("BAKE_INPUT") then
     return   -- 通用命令行烘焙（BakeImageCLI.lua）在跑，别抢
