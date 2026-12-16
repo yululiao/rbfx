@@ -70,7 +70,7 @@ function Hud.Build(scene, inventory, shop)
             for i = 0, Config.SLOT_COUNT - 1 do
                 local slot = self.slots[i]
                 w:BindReadonlyProperty("s" .. i .. "has", function() return slot.has end)
-                w:BindReadonlyProperty("s" .. i .. "n", function() return slot.n end)
+                w:BindReadonlyProperty("s" .. i .. "count", function() return slot.n end)
                 for _, key in pairs(SPECIES_KEY) do
                     local k = key
                     w:BindReadonlyProperty("s" .. i .. k, function() return slot.kind == k end)
@@ -573,7 +573,7 @@ function Hud:SyncInventory()
         if changed then
             slot.has, slot.kind, slot.n = has, kind, n
             self:Dirty("s" .. i .. "has")
-            self:Dirty("s" .. i .. "n")
+            self:Dirty("s" .. i .. "count")
             for _, key in pairs(SPECIES_KEY) do
                 self:Dirty("s" .. i .. key)
             end

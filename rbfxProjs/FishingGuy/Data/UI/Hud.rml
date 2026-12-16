@@ -155,7 +155,7 @@
                 <div class="fish mandarin" data-if="s0m"></div>
                 <div class="fish snakehead" data-if="s0s"></div>
                 <div class="fish sturgeon" data-if="s0x"></div>
-                <div class="count" data-if="s0has">{{s0n}}</div>
+                <div class="count" data-if="s0has">{{s0count}}</div>
             </div>
             <div class="slot" style="left: 172dp;">
                 <div class="fish crucian" data-if="s1c"></div>
@@ -171,7 +171,7 @@
                 <div class="fish mandarin" data-if="s1m"></div>
                 <div class="fish snakehead" data-if="s1s"></div>
                 <div class="fish sturgeon" data-if="s1x"></div>
-                <div class="count" data-if="s1has">{{s1n}}</div>
+                <div class="count" data-if="s1has">{{s1count}}</div>
             </div>
             <div class="slot" style="left: 268dp;">
                 <div class="fish crucian" data-if="s2c"></div>
@@ -187,7 +187,7 @@
                 <div class="fish mandarin" data-if="s2m"></div>
                 <div class="fish snakehead" data-if="s2s"></div>
                 <div class="fish sturgeon" data-if="s2x"></div>
-                <div class="count" data-if="s2has">{{s2n}}</div>
+                <div class="count" data-if="s2has">{{s2count}}</div>
             </div>
             <div class="slot" style="left: 364dp;">
                 <div class="fish crucian" data-if="s3c"></div>
@@ -203,7 +203,7 @@
                 <div class="fish mandarin" data-if="s3m"></div>
                 <div class="fish snakehead" data-if="s3s"></div>
                 <div class="fish sturgeon" data-if="s3x"></div>
-                <div class="count" data-if="s3has">{{s3n}}</div>
+                <div class="count" data-if="s3has">{{s3count}}</div>
             </div>
             <div class="slot" style="left: 460dp;">
                 <div class="fish crucian" data-if="s4c"></div>
@@ -219,7 +219,7 @@
                 <div class="fish mandarin" data-if="s4m"></div>
                 <div class="fish snakehead" data-if="s4s"></div>
                 <div class="fish sturgeon" data-if="s4x"></div>
-                <div class="count" data-if="s4has">{{s4n}}</div>
+                <div class="count" data-if="s4has">{{s4count}}</div>
             </div>
             <div class="slot" style="left: 556dp;">
                 <div class="fish crucian" data-if="s5c"></div>
@@ -235,7 +235,7 @@
                 <div class="fish mandarin" data-if="s5m"></div>
                 <div class="fish snakehead" data-if="s5s"></div>
                 <div class="fish sturgeon" data-if="s5x"></div>
-                <div class="count" data-if="s5has">{{s5n}}</div>
+                <div class="count" data-if="s5has">{{s5count}}</div>
             </div>
             </div>
         </div>
