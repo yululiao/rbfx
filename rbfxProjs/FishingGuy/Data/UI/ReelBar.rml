@@ -1,6 +1,7 @@
 <!--
     ReelBar.rml —— 拉杆小游戏的绿色捕获区。纯视觉件：位置由 Lua 每帧 SetPosition（画布像素）驱动，
-    尺寸固定 68x128dp，与 game/Config.lua 的 REEL.w / REEL.barH 内框一致。
+    尺寸由 Lua 按钓鱼等级 SetSize（画布像素）：body 高度 100% 由文档高度撑开，
+    对应 game/Config.lua 的 REEL_BAR_RATIO × innerH。宽度固定 68dp = REEL.innerW。
     body 必须 position:absolute，否则 SetPosition 写进来的 left/top 会被布局当 static 盒丢掉。
 -->
 <rml>
@@ -9,7 +10,7 @@
     <link type="text/rcss" href="layout.rcss"/>
     <link type="text/rcss" href="FishingTheme.rcss"/>
 </head>
-<body style="display: block; position: absolute; width: 68dp; height: 128dp; pointer-events: none;">
-    <div style="position: absolute; left: 0dp; top: 0dp; width: 68dp; height: 128dp; decorator: image(jadeZone);"></div>
+<body style="display: block; position: absolute; width: 68dp; height: 100%; pointer-events: none;">
+    <div style="position: absolute; left: 0dp; top: 0dp; width: 68dp; height: 100%; decorator: image(jadeZone);"></div>
 </body>
 </rml>

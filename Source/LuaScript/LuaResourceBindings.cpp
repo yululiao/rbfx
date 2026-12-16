@@ -11,8 +11,12 @@
 #include "LuaBindMacros.h"
 
 #include "../Urho3D/Core/Context.h"
+#include "../Urho3D/Core/StringUtils.h"
+#include "../Urho3D/IO/File.h"
+#include "../Urho3D/IO/FileIdentifier.h"
 #include "../Urho3D/IO/FileSystem.h"
 #include "../Urho3D/IO/Log.h"
+#include "../Urho3D/IO/VirtualFileSystem.h"
 #include "../Urho3D/Resource/Resource.h"
 #include "../Urho3D/Resource/ResourceCache.h"
 #include "../Urho3D/Resource/Localization.h"
@@ -113,6 +117,57 @@ void RegisterResourceBindings(sol::state& lua, Context* context)
         );
     }
     RegisterLuaObjectWrapper<FileSystem>();
+
+    // User storage: whole-file read/write of named files in the persistent user
+    // directory. On web the "user" VFS scheme is backed by the host's storage
+    // (MountedUserData, mounted by the minigame player); on desktop files land
+    // under <UserDocuments>/<name>. Names may include subfolders
+    // ("FishingGuy/save.json"), which is how a game keeps its own folder.
+    lua.set_function("UserStorageRead", [context](const char* name) -> std::string {
+        if (!context || !name || !*name)
+            return {};
+        const ea::string fileName{name};
+        auto* vfs = context->GetSubsystem<VirtualFileSystem>();
+        for (unsigned i = 0; vfs && i < vfs->NumMountPoints(); ++i)
+        {
+            MountPoint* mount = vfs->GetMountPoint(i);
+            if (mount->AcceptsScheme("user"))
+                return vfs->ReadAllText(FileIdentifier("user", fileName)).c_str();
+        }
+        auto* fs = context->GetSubsystem<FileSystem>();
+        if (!fs || fs->GetUserDocumentsDir().empty())
+            return {};
+        File file(context, fs->GetUserDocumentsDir() + "/" + fileName, FILE_READ);
+        if (!file.IsOpen())
+            return {};
+        ea::string text;
+        text.resize(file.GetSize());
+        if (!text.empty())
+            file.Read(&text[0], text.size());
+        return text.c_str();
+    });
+    lua.set_function("UserStorageWrite", [context](const char* name, const char* text) -> bool {
+        if (!context || !name || !*name || !text)
+            return false;
+        const ea::string fileName{name};
+        auto* vfs = context->GetSubsystem<VirtualFileSystem>();
+        for (unsigned i = 0; vfs && i < vfs->NumMountPoints(); ++i)
+        {
+            MountPoint* mount = vfs->GetMountPoint(i);
+            if (mount->AcceptsScheme("user"))
+                return vfs->WriteAllText(FileIdentifier("user", fileName), ea::string(text));
+        }
+        auto* fs = context->GetSubsystem<FileSystem>();
+        if (!fs || fs->GetUserDocumentsDir().empty())
+            return false;
+        const ea::string path = fs->GetUserDocumentsDir() + "/" + fileName;
+        fs->CreateDirsRecursive(GetPath(path));
+        File file(context, path, FILE_WRITE);
+        if (!file.IsOpen())
+            return false;
+        const ea::string data{text};
+        return file.Write(data.data(), data.size()) == data.size();
+    });
 
     // Localization: string translation subsystem (40_Localization).
     {
