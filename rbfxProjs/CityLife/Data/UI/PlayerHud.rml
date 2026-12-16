@@ -17,6 +17,8 @@
         中心，img 的尺寸/位置由 data-style-width/height/left/top 回写，标记固定
         中心）；大地图是全图（bmView 平移/缩放），均由 main.lua 回写。
       * 不用字体：环/帽/键都是 border-radius 圆 + 半透明纯色；地图是唯一贴图。
+        例外：#nav_popup 的“导航到此处”文字用 Fonts/NotoSansSC-Regular.otf
+        （main.lua 启动时 LoadFont 加载，FULL 字体备份在 _font_backup/）。
 -->
 <rml>
 <head>
@@ -128,6 +130,47 @@
             width: 440dp; height: 440dp;
             display: block;
         }
+        /* 大地图导航目标红点（位置由 bmTgt transform 回写，与 #bm_mark 同款） */
+        #bm_target {
+            position: absolute; left: 0dp; top: 0dp;
+            width: 20dp; height: 20dp; border-radius: 10dp;
+            background-color: #ef476f;
+            border: 2dp #ffffffcc;
+            box-sizing: border-box;
+        }
+        /* 小地图导航目标红点（left/top 由 mmTgtLeft/mmTgtTop 回写，10dp，
+           窗外时 main.lua 夹到边缘） */
+        #mm_target {
+            position: absolute; left: 0dp; top: 0dp;
+            width: 10dp; height: 10dp; border-radius: 5dp;
+            background-color: #ef476f;
+            border: 2dp #ffffffcc;
+            box-sizing: border-box;
+        }
+        /* 大地图右键弹出的“导航到此处”按钮（位置由 navLeft/navTop 回写，
+           96x32dp 与 main.lua 的 NAV_POPUP 同步）。
+           body 是 pointer-events:none，本按钮是唯一 auto：命中/点击由 RmlUi
+           自己判（data-event-click="navGo" → main.lua BindEvent），不依赖 Lua
+           矩形换算——渲染在哪判定就在哪 */
+        #nav_popup {
+            position: absolute;
+            width: 96dp; height: 32dp;
+            border-radius: 6dp;
+            background-color: #23272ee6;
+            border: 1dp #ffffff99;
+            font-family: "Noto Sans SC";
+            font-size: 13dp;
+            color: #ffffff;
+            text-align: center;
+            line-height: 32dp;
+            white-space: nowrap;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        #nav_popup:active {
+            background-color: #ffd166d9;
+            color: #23272e;
+        }
     </style>
 </head>
 <body class="fullscreen" style="pointer-events: none;">
@@ -145,6 +188,7 @@
         <div data-if="mapReady" id="minimap">
             <div data-rml="mmImgRml"></div>
             <div id="mm_mark"></div>
+            <div data-if="navTarget" data-style-left="mmTgtLeft" data-style-top="mmTgtTop" id="mm_target"></div>
         </div>
         <!-- 全屏大地图：同一张 PNG；#bm_view 整体平移/缩放（bmView） -->
         <div data-if="mapOpen" id="bigmap">
@@ -152,9 +196,13 @@
                 <div id="bm_view" data-style-transform="bmView">
                     <div data-rml="mapImgRml"></div>
                     <div id="bm_mark" data-style-transform="bigMark"></div>
+                    <div data-if="navTarget" data-style-transform="bmTgt" id="bm_target"></div>
                 </div>
             </div>
         </div>
+        <!-- 大地图右键弹出的“导航到此处”（画布坐标；pointer-events:auto，
+             data-event-click 由 RmlUi 判定 → main.lua 的 BindEvent("navGo")） -->
+        <div data-event-click="navGo" data-if="navPopup" data-style-left="navLeft" data-style-top="navTop" id="nav_popup">导航到此处</div>
     </div>
 </body>
 </rml>

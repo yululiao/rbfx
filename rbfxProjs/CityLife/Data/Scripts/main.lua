@@ -11,6 +11,9 @@
 --     以玩家为中心（CONFIG.MM_SPAN 世界单位），黄点固定中心、地图跟人滑动；
 --     点小地图开全屏大地图（可拖动平移、双指捏合/滚轮缩放），面板内轻点或
 --     面板外新按压关闭，开图时不转视角。
+--   * 自动导航：大地图里右键选点弹“导航到此处”按钮，点了就用 Detour
+--     NavigationMesh（场景几何离线建网，海面没几何天然不可走）寻路，主角沿
+--     路点自动跑到目标；推摇杆/起跳立即取消。目标点在两张地图上都画红点。
 --   * 落地/挡墙/相机防穿墙：场景没有物理碰撞体，全部用 Octree 三角射线（探测时临时
 --     屏蔽主角模型的 View Mask，避免射线打到自己）；没探到地面时兜底 y=0 平面。
 --
@@ -23,6 +26,13 @@ local JumpButton = require("core.JumpButton")
 
 local input = GetSubsystem("Input")
 local rmlUi = GetSubsystem("RmlUI")
+
+-- 中文字体（FireGame 同款）：Data/Fonts/NotoSansSC-Regular.otf 是 FULL 字体的
+-- 子集（原件在 _font_backup/），fallback=true 同时作为缺字兜底字体。
+-- 必须在 HUD 文档加载（SetResource）之前加载。
+if rmlUi and not rmlUi:LoadFont("Fonts/NotoSansSC-Regular.otf", true) then
+    print("CityLife MARK font load FAILED: Fonts/NotoSansSC-Regular.otf")
+end
 
 -- 可调参数
 local CONFIG = {
@@ -181,8 +191,16 @@ local HUD = {
     bmW = "",                            -- 大地图面板边长（px），随画布尺寸变
     bmH = "",
     bmView = "translate(0px, 0px) scale(1)",   -- 大地图内容平移/缩放
+    navPopup = false,                    -- 大地图右键弹出的“导航到此处”按钮
+    navLeft = "0px",                     -- 按钮位置（画布 px）
+    navTop = "0px",
+    navTarget = false,                   -- 是否显示导航目标红点（小/大地图）
+    mmTgtLeft = "-100px",                -- 小地图目标红点位置（面板局部 px）
+    mmTgtTop = "-100px",
+    bmTgt = "translate(-100px, -100px)", -- 大地图目标红点位置（bm_view 内容 px）
 }
 local hudComp = scene:CreateComponent("LuaRmlUIComponent")
+local OnNavGo   -- 前置声明：“导航到此处”按钮的 data-event-click 处理（导航段赋值）
 hudComp:SetHandlers({
     onInit = function(w)
         HUD.w = w
@@ -199,6 +217,20 @@ hudComp:SetHandlers({
         w:BindReadonlyProperty("bmW", function() return HUD.bmW end)
         w:BindReadonlyProperty("bmH", function() return HUD.bmH end)
         w:BindReadonlyProperty("bmView", function() return HUD.bmView end)
+        w:BindReadonlyProperty("navPopup", function() return HUD.navPopup end)
+        w:BindReadonlyProperty("navLeft", function() return HUD.navLeft end)
+        w:BindReadonlyProperty("navTop", function() return HUD.navTop end)
+        w:BindReadonlyProperty("navTarget", function() return HUD.navTarget end)
+        w:BindReadonlyProperty("mmTgtLeft", function() return HUD.mmTgtLeft end)
+        w:BindReadonlyProperty("mmTgtTop", function() return HUD.mmTgtTop end)
+        w:BindReadonlyProperty("bmTgt", function() return HUD.bmTgt end)
+        -- 大地图右键弹出的“导航到此处”按钮（#nav_popup 是唯一 pointer-events:auto
+        -- 的元素，命中判定由 RmlUi 做，不依赖 Lua 里的矩形换算）
+        w:BindEvent("navGo", function()
+            if OnNavGo then
+                OnNavGo()
+            end
+        end)
     end,
 })
 hudComp:SetResource("UI/PlayerHud.rml")
@@ -322,6 +354,7 @@ local MOUSE_ID = -1
 local mapView = { s = 1.0, tx = 0.0, ty = 0.0 }  -- #bm_view 的缩放/平移（面板局部 px）
 local mapPtrs = {}       -- 参与大地图手势的指针 id -> { x, y, sx, sy, moved }
 local mapPinching = false
+local HideNavPopup       -- 前置声明：CloseBigMap 在导航段之前定义
 
 local prevTouchIds = {}
 local prevMouseLeft = false
@@ -333,15 +366,173 @@ local function MapToggleRectHit(x, y)
     return x >= canvasW - r - s and x <= canvasW - r and y >= t and y <= t + s
 end
 
+----------------------------------------------------------------------
+-- 自动导航：大地图右键选点 → Detour NavigationMesh 寻路 → 主角沿路点自动跑
+----------------------------------------------------------------------
+local function MapContentSpan()
+    return BM_BASE.size * uiScale
+end
+
+local NAV_POPUP = { w = 96.0, h = 32.0, off = 14.0 }  -- 按钮尺寸/偏移（dp 基准，与 rml 同步）
+local navPopupDest = nil    -- 右键选中的世界目标 { x, z }
+local navMesh = nil         -- 懒建的 NavigationMesh
+local nav = { active = false, dest = nil, path = {}, wp = 1 }
+
+-- 面板局部坐标 → 内容坐标 → 图内比例 → 世界坐标（bigMark 的逆变换）；
+-- 点不在面板或不在图内容范围内返回 nil
+local function BigMapPointToWorld(x, y)
+    local ox = (canvasW - BM_PANEL_PX) * 0.5
+    local oy = (canvasH - BM_PANEL_PX) * 0.5
+    local lx, ly = x - ox, y - oy
+    if lx < 0.0 or ly < 0.0 or lx > BM_PANEL_PX or ly > BM_PANEL_PX then
+        return nil
+    end
+    local cx = (lx - mapView.tx) / mapView.s
+    local cy = (ly - mapView.ty) / mapView.s
+    local bSize = MapContentSpan()
+    if cx < 0.0 or cy < 0.0 or cx > bSize or cy > bSize then
+        return nil
+    end
+    local b = CONFIG.MAP_BOUNDS
+    local span = math.max(b.right - b.left, b.topZ - b.bottomZ)
+    local wx = (b.left + b.right) * 0.5 + (cx / bSize - 0.5) * span
+    local wz = (b.topZ + b.bottomZ) * 0.5 + (0.5 - cy / bSize) * span
+    return wx, wz
+end
+
+-- 世界点 → 大地图屏幕坐标（BigMapPointToWorld 的正变换；bmView 变换顺序
+-- 是 translate(tx,ty) scale(s)，屏幕 = 内容比例 × bSize × s + t + 面板原点）
+local function WorldToBigMapPoint(wx, wz)
+    local b = CONFIG.MAP_BOUNDS
+    local span = math.max(b.right - b.left, b.topZ - b.bottomZ)
+    local fx = 0.5 + (wx - (b.left + b.right) * 0.5) / span
+    local fz = 0.5 - (wz - (b.topZ + b.bottomZ) * 0.5) / span
+    local bSize = MapContentSpan()
+    local ox = (canvasW - BM_PANEL_PX) * 0.5
+    local oy = (canvasH - BM_PANEL_PX) * 0.5
+    return ox + mapView.tx + fx * bSize * mapView.s,
+        oy + mapView.ty + fz * bSize * mapView.s
+end
+
+-- 把弹窗放到目标点（世界）旁：随地图平移/缩放每帧跟着走，夹在面板内
+local function PositionNavPopup(x, y)
+    local w = NAV_POPUP.w * uiScale
+    local h = NAV_POPUP.h * uiScale
+    local ox = (canvasW - BM_PANEL_PX) * 0.5
+    local oy = (canvasH - BM_PANEL_PX) * 0.5
+    local px = math.max(ox, math.min(ox + BM_PANEL_PX - w, x + NAV_POPUP.off * uiScale))
+    local py = math.max(oy, math.min(oy + BM_PANEL_PX - h, y + NAV_POPUP.off * uiScale))
+    local ml = string.format("%.2fpx", px)
+    local mt = string.format("%.2fpx", py)
+    if HUD.navLeft ~= ml or HUD.navTop ~= mt then
+        HUD.navLeft, HUD.navTop = ml, mt
+        DirtyHud("navLeft")
+        DirtyHud("navTop")
+    end
+end
+
+local function ShowNavPopup(x, y, wx, wz)
+    navPopupDest = { x = wx, z = wz }
+    if not HUD.navPopup then
+        HUD.navPopup = true
+        DirtyHud("navPopup")
+    end
+    PositionNavPopup(x, y)
+end
+HideNavPopup = function()
+    navPopupDest = nil
+    if HUD.navPopup then
+        HUD.navPopup = false
+        DirtyHud("navPopup")
+    end
+end
+
+-- 懒建导航网格：场景几何体素化成 Detour 网格（海面没几何，天然不可走）。
+-- 全城一次性建好，首次导航时可能卡几秒。
+-- rbfx 的 NavigationMesh 只从 Navigable 组件收几何（没有全场景兜底），
+-- 所以场景根上要补一个 recursive 的 Navigable 把整个城市圈进来。
+local function EnsureNavMesh()
+    if navMesh then
+        return navMesh
+    end
+    if not scene:GetComponent("Navigable") then
+        scene:CreateComponent("Navigable")
+    end
+    local t0 = os.clock()
+    navMesh = scene:GetComponent("NavigationMesh") or scene:CreateComponent("NavigationMesh")
+    navMesh:SetTileSize(128)
+    navMesh:SetCellSize(0.25)
+    navMesh:SetCellHeight(0.2)
+    navMesh:SetAgentHeight(1.9)      -- 主角身高（头底要留出头顶空间）
+    navMesh:SetAgentRadius(0.45)     -- 主角半径：树干/灯柱这类细障碍被腐蚀掉
+    navMesh:SetAgentMaxClimb(0.75)   -- 允许的路缘/台阶高度（SNAP_UP 的放宽版）
+    navMesh:SetAgentMaxSlope(55.0)   -- 允许的坡度：桥面/坡道可走
+    if not navMesh:Rebuild() then
+        print("CityLife MARK navmesh rebuild failed")
+        navMesh = nil
+        return nil
+    end
+    print(string.format("CityLife navmesh built in %.2fs", os.clock() - t0))
+    return navMesh
+end
+
+local function StartNavigation(wx, wz)
+    local mesh = EnsureNavMesh()
+    if not mesh then
+        return
+    end
+    local p = heroNode:GetPosition()
+    local start = mesh:FindNearestPoint(p, Vector3(2.0, 4.0, 2.0))
+    local goal = mesh:FindNearestPoint(Vector3(wx, p.y, wz), Vector3(8.0, 12.0, 8.0))
+    local path = mesh:FindPath(start, goal)
+    if #path == 0 then
+        print(string.format("CityLife MARK no nav path to (%.1f, %.1f)（不可达点，如水面/楼顶）", wx, wz))
+        return
+    end
+    nav.active = true
+    nav.path = path
+    nav.wp = 1
+    nav.dest = Vector3(goal.x, goal.y, goal.z)
+    if not HUD.navTarget then
+        HUD.navTarget = true
+        DirtyHud("navTarget")
+    end
+    print(string.format("CityLife 导航开始：(%.1f, %.1f) → (%.1f, %.1f)，%d 个路点",
+        p.x, p.z, goal.x, goal.z, #path))
+end
+
+local function StopNavigation(msg)
+    if not nav.active then
+        return
+    end
+    nav.active = false
+    nav.dest = nil
+    nav.path = {}
+    nav.wp = 1
+    if HUD.navTarget then
+        HUD.navTarget = false
+        DirtyHud("navTarget")
+    end
+    print("CityLife " .. msg)
+end
+
 local function CloseBigMap()
     HUD.mapOpen = false
     mapPtrs = {}
     mapPinching = false
+    HideNavPopup()
     DirtyHud("mapOpen")
 end
 
-local function MapContentSpan()
-    return BM_BASE.size * uiScale
+-- “导航到此处”按钮（#nav_popup，data-event-click="navGo"，RmlUi 原生命中）
+OnNavGo = function()
+    local dest = navPopupDest
+    if not dest then
+        return
+    end
+    HideNavPopup()
+    CloseBigMap()
+    StartNavigation(dest.x, dest.z)
 end
 
 -- 缩放范围：适配（正好铺满面板）的 0.35~10 倍
@@ -480,7 +671,22 @@ end
 local function UpdateMapToggle()
     local mouseLeft = input:GetMouseButtonDown(MOUSEB.LEFT)
     if HUD.mapOpen then
+        -- 右键选点：屏幕点 → 世界点（面板/图内），弹“导航到此处”；点外面收掉按钮
+        if input:GetMouseButtonPress(MOUSEB.RIGHT) then
+            local m = input:GetMousePosition()
+            local wx, wz = BigMapPointToWorld(m.x, m.y)
+            if wx then
+                ShowNavPopup(m.x, m.y, wx, wz)
+            else
+                HideNavPopup()
+            end
+        end
         UpdateMapGesture()
+        -- 按钮贴着目标点：地图平移/缩放后跟着挪（手势里改了 mapView）
+        if HUD.navPopup and navPopupDest then
+            local sx, sy = WorldToBigMapPoint(navPopupDest.x, navPopupDest.z)
+            PositionNavPopup(sx, sy)
+        end
         -- 手势期间也刷新按压状态，避免关图瞬间把还按着的指针当成“新按下”
         local ids = {}
         local numTouches = input:GetNumTouches()
@@ -589,6 +795,36 @@ local function UpdateMapMarkers()
         HUD.bigMark = bm
         DirtyHud("bigMark")
     end
+
+    -- 导航目标红点（红点 10dp/20dp，中心对准目标；小地图按局部窗口同比例定位，
+    -- 目标在窗口外时夹到边缘；大地图与玩家标记同款换算）
+    if nav.dest then
+        local tfx = 0.5 + (nav.dest.x - cx) / span
+        local tfz = 0.5 - (nav.dest.z - cz) / span
+        local tx = half + (tfx - fx) * imgPx - 5.0 * uiScale
+        local ty = half + (tfz - fz) * imgPx - 5.0 * uiScale
+        local mmMax = MM_BASE.size * uiScale - 12.0 * uiScale
+        tx = math.max(2.0, math.min(mmMax, tx))
+        ty = math.max(2.0, math.min(mmMax, ty))
+        local tl = string.format("%.2fpx", tx)
+        local tt = string.format("%.2fpx", ty)
+        if HUD.mmTgtLeft ~= tl then
+            HUD.mmTgtLeft = tl
+            DirtyHud("mmTgtLeft")
+        end
+        if HUD.mmTgtTop ~= tt then
+            HUD.mmTgtTop = tt
+            DirtyHud("mmTgtTop")
+        end
+        local cbx = math.max(0.0, math.min(1.0, tfx))
+        local cbz = math.max(0.0, math.min(1.0, tfz))
+        local bt = string.format("translate(%.2fpx, %.2fpx)",
+            cbx * bSize - BM_BASE.mark * 0.5 * uiScale, cbz * bSize - BM_BASE.mark * 0.5 * uiScale)
+        if HUD.bmTgt ~= bt then
+            HUD.bmTgt = bt
+            DirtyHud("bmTgt")
+        end
+    end
 end
 
 ----------------------------------------------------------------------
@@ -677,9 +913,16 @@ local function Update(dt)
         UpdateBmPanelSize()
     end
 
-    -- 输入采样：跳跃键先挑（区域小），摇杆排掉它认领的指针
-    jumpBtn:Update(input, joystick:GetPointerId())
-    joystick:Update(input, jumpBtn:GetPointerId())
+    -- 输入采样：大地图打开时冻结游戏输入（原神式开图禁操作）——摇杆/跳跃
+    -- 复位且不再认指针，全部指针让给地图手势和“导航到此处”按钮（否则摇杆
+    -- 抓取区（左下半屏）与大地图面板左下重叠，点按钮的按压会被摇杆抢走）
+    if HUD.mapOpen then
+        joystick:Reset()
+        jumpBtn:Release()
+    else
+        jumpBtn:Update(input, joystick:GetPointerId())
+        joystick:Update(input, jumpBtn:GetPointerId())
+    end
     UpdateMapToggle()
     if HUD.mapOpen then
         look = nil      -- 大地图开着时不转视角
@@ -733,6 +976,54 @@ local function Update(dt)
         -- 视角跟到人物背后，迎着镜头跑不打扰；手动拖拽仍直接改 camYaw，叠加不冲突。
         if CONFIG.CAM_FOLLOW_RATE > 0.0 and math.abs(AngleDelta(camYaw, heroYaw)) < 90.0 then
             camYaw = camYaw + AngleDelta(camYaw, heroYaw) * math.min(1.0, dt * CONFIG.CAM_FOLLOW_RATE)
+        end
+
+        -- 主动推摇杆：自动导航让位
+        if nav.active then
+            StopNavigation("导航取消：手动操作")
+        end
+    end
+
+    -- 自动导航：摇杆空闲时沿 Detour 路点自动跑（转向/相机回正与摇杆同一套）；
+    -- 起跳取消；临近终点减速走近；到点即停。
+    if nav.active then
+        if jumpBtn:JustPressed() then
+            StopNavigation("导航取消：跳跃")
+        else
+            local p0 = heroNode:GetPosition()
+            while true do
+                local wp = nav.path[nav.wp]
+                if not wp then
+                    StopNavigation("已到达目的地")
+                    break
+                end
+                local dx, dz = wp.x - p0.x, wp.z - p0.z
+                local d = math.sqrt(dx * dx + dz * dz)
+                local isLast = nav.wp >= #nav.path
+                if d <= (isLast and 1.2 or 0.6) then
+                    if isLast then
+                        StopNavigation("已到达目的地")
+                        break
+                    end
+                    nav.wp = nav.wp + 1
+                else
+                    local speed = CONFIG.RUN_SPEED
+                    if isLast and d < 3.0 then
+                        speed = CONFIG.WALK_SPEED
+                    end
+                    local inv = 1.0 / d
+                    local mvx, mvz = dx * inv, dz * inv
+                    targetX, targetZ = mvx * speed, mvz * speed
+                    animState = speed > CONFIG.WALK_SPEED and "run" or "walk"
+                    local targetYaw = math.deg(atan2(mvx, mvz))
+                    heroYaw = heroYaw + AngleDelta(heroYaw, targetYaw) * math.min(1.0, dt * CONFIG.TURN_RATE)
+                    heroNode:SetRotation(Quaternion(heroYaw, Vector3.UP))
+                    if CONFIG.CAM_FOLLOW_RATE > 0.0 and math.abs(AngleDelta(camYaw, heroYaw)) < 90.0 then
+                        camYaw = camYaw + AngleDelta(camYaw, heroYaw) * math.min(1.0, dt * CONFIG.CAM_FOLLOW_RATE)
+                    end
+                    break
+                end
+            end
         end
     end
 
@@ -822,6 +1113,7 @@ local function Update(dt)
         velX, velZ, vy = 0.0, 0.0, 0.0
         grounded = true
         cameraSnapped = false
+        StopNavigation("导航取消：人物被重置")
     end
 
     heroNode:SetPosition(Vector3(newX, newY, newZ))

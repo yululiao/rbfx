@@ -89,6 +89,13 @@ function JumpButton:IsHeld()
     return self.held_
 end
 
+--- 强制释放指针并复位状态（大地图打开冻结输入用）。
+function JumpButton:Release()
+    self.ptrId_ = nil
+    self.held_ = false
+    self.justPressed_ = false
+end
+
 --- 本帧是否刚按下（上升沿）。
 function JumpButton:JustPressed()
     return self.justPressed_

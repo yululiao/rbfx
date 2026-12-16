@@ -160,6 +160,12 @@ function Joystick:Release()
     self.active_ = false
 end
 
+--- 完全复位：连指针锁一起清（大地图打开冻结输入用，指针让给地图手势/UI）。
+function Joystick:Reset()
+    self.ptrId_ = nil
+    self:Release()
+end
+
 ---@return number, number 归一化方向（x 向右为正，y 向下为正）
 function Joystick:GetVector()
     return self.x_, self.y_
