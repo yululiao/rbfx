@@ -41,7 +41,7 @@ local CONFIG = {
     CAM_PITCH_MIN = -80.0,
     CAM_PITCH_MAX = 75.0,
     CAM_SENS = 0.18,                     -- 拖拽转视角：度/画布像素
-    CAM_FOLLOW_RATE = 3.0,               -- 移动时相机跟到人物背后的回正速率（0=不自动跟随）
+    CAM_FOLLOW_RATE = 0.0,               -- 顺跑时相机温和回正的速率（0=不自动跟随）
     CAM_LERP = 12.0,                     -- 相机位置跟随平滑速率
     CAM_OCCLUSION_PAD = 0.4,             -- 相机被墙挡住后离墙留的距离
     ANIM_RUN_SPEED = 4.0,                -- Run 动画自然速度对应的移动速度（调步伐快慢）
@@ -358,9 +358,9 @@ local function Update(dt)
         heroYaw = heroYaw + AngleDelta(heroYaw, targetYaw) * math.min(1.0, dt * CONFIG.TURN_RATE)
         heroNode:SetRotation(Quaternion(heroYaw, Vector3.UP))
 
-        -- 相机软回正：移动中视角逐渐跟到人物背后（能看见要去的方向），
-        -- 手动拖拽仍直接改 camYaw，两者叠加不冲突。
-        if CONFIG.CAM_FOLLOW_RATE > 0.0 then
+        -- 相机温和回正（原神式）：只在顺跑（人物背对镜头方向 ±90° 内）时慢慢把
+        -- 视角跟到人物背后，迎着镜头跑不打扰；手动拖拽仍直接改 camYaw，叠加不冲突。
+        if CONFIG.CAM_FOLLOW_RATE > 0.0 and math.abs(AngleDelta(camYaw, heroYaw)) < 90.0 then
             camYaw = camYaw + AngleDelta(camYaw, heroYaw) * math.min(1.0, dt * CONFIG.CAM_FOLLOW_RATE)
         end
     end
