@@ -256,8 +256,38 @@ public:
 
         ReportBootstrapInitStatus(0.75f, false);
 
-        // The loading screen keeps painting on top of the canvas until the first real frame;
-        // that is the earliest safe moment to hand the canvas over for good.
+#ifdef __EMSCRIPTEN__
+        // Bound the device trace to startup. A completed frame does not imply presentation.
+        if (EM_ASM_INT({ return globalThis.rbfx && globalThis.rbfx.loading &&
+                globalThis.rbfx.loading.nativeLoading ? 1 : 0; }))
+        {
+            SubscribeToEvent(E_BEGINFRAME, [this, frame = 0]() mutable {
+                ++frame;
+                if (frame <= 3 || frame == 60)
+                    URHO3D_LOGINFO("[wx-frame] begin {}", frame);
+                if (frame == 60)
+                    UnsubscribeFromEvent(E_BEGINFRAME);
+            });
+            SubscribeToEvent(E_ENDFRAME, [this, frame = 0]() mutable {
+                ++frame;
+                if (frame == 1)
+                    ReportBootstrapInitStatus(1.0f, true);
+                if (frame <= 3 || frame == 60)
+                {
+                    EM_ASM({
+                        const gl = GLctx;
+                        console.log("[wx-frame] end " + $0 + " buffer=" + gl.drawingBufferWidth +
+                            "x" + gl.drawingBufferHeight + " lost=" +
+                            (gl.isContextLost ? gl.isContextLost() : "unknown"));
+                    }, frame);
+                }
+                if (frame == 60)
+                    UnsubscribeFromEvent(E_ENDFRAME);
+            });
+            return;
+        }
+#endif
+        // Release the loading screen at the end of the first real frame.
         SubscribeToEvent(E_ENDFRAME, [this] {
             ReportBootstrapInitStatus(1.0f, true);
             UnsubscribeFromEvent(E_ENDFRAME);

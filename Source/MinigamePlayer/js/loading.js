@@ -160,6 +160,37 @@ class RbfxLoading {
             throw new Error("A canvas is required to start the game");
         }
 
+        // Give SDL exclusive use of the on-screen context and frame loop on standard WeChat.
+        this.nativeLoading = rbfx.env.is_wechat && !rbfx.game_config.enable_emscripten_glx &&
+            typeof wx.showLoading === "function" && typeof wx.hideLoading === "function";
+        if (!this.nativeLoading)
+            this._createBlitter();
+        this._resize_canvas();
+
+        const config = rbfx.loading_config;
+        this.background_img = !this.nativeLoading && config.image ? new Image() : null;
+        if (this.background_img)
+            this.background_img.src = config.image;   // starts loading asynchronously
+        this.splash_img = !this.nativeLoading && config.splash ? new Image() : null;
+        if (this.splash_img)
+            this.splash_img.src = config.splash;
+
+        this.splash_start_time = 0;
+        this.downloadRate = 0;         // merged subpackage download progress, 0..1
+        this.subpackages = [];         // per-subpackage download bookkeeping (see _load_engine)
+        this.pending_factory = null;   // engine factory that arrived before the downloads finished
+        this.compile_done = false;     // wasm instantiation finished
+        this.engine_init_rate = 0;     // engine-reported initialization progress, 0..1
+        this.engine_started = false;   // the module factory has been called
+        this.failure_timer = null;     // pending "did it really fail" check (see onEngineFactoryFailed)
+        this.info = "启动中";
+        this.last_info = null;
+        this.frame_count = 0;
+        this.done = false;
+        this.pre_engine_init_rate = 0.1;   // bar share of the download+compile phase
+    }
+
+    _createBlitter() {
         // The engine's GL backend needs WebGL2 (the module is built with FULL_ES3). This
         // context is the one the engine attaches to later; on some vendors WebGL2 additionally
         // requires a backend whitelist, so failing here deserves an explicit message.
@@ -190,30 +221,6 @@ class RbfxLoading {
         else
             this.loading_canvas = document.createElement("canvas");
         this.loading_ctx = this.loading_canvas.getContext("2d");
-
-        this._resize_canvas();
-
-        const config = rbfx.loading_config;
-        this.background_img = config.image ? new Image() : null;
-        if (this.background_img)
-            this.background_img.src = config.image;   // starts loading asynchronously
-        this.splash_img = config.splash ? new Image() : null;
-        if (this.splash_img)
-            this.splash_img.src = config.splash;
-
-        this.splash_start_time = 0;
-        this.downloadRate = 0;         // merged subpackage download progress, 0..1
-        this.subpackages = [];         // per-subpackage download bookkeeping (see _load_engine)
-        this.pending_factory = null;   // engine factory that arrived before the downloads finished
-        this.compile_done = false;     // wasm instantiation finished
-        this.engine_init_rate = 0;     // engine-reported initialization progress, 0..1
-        this.engine_started = false;   // the module factory has been called
-        this.failure_timer = null;     // pending "did it really fail" check (see onEngineFactoryFailed)
-        this.info = "启动中";
-        this.last_info = null;
-        this.frame_count = 0;
-        this.done = false;
-        this.pre_engine_init_rate = 0.1;   // bar share of the download+compile phase
     }
 
     _resize_canvas() {
@@ -227,6 +234,8 @@ class RbfxLoading {
             console.log("[rbfx] canvas sized to " + width + "x" + height +
                 " (window " + info.width + "x" + info.height + " @" + pixel_ratio + "x)");
         }
+        if (this.nativeLoading)
+            return;
         this.loading_canvas.width = width;
         this.loading_canvas.height = height;
     }
@@ -352,7 +361,17 @@ class RbfxLoading {
             wx.setEnableDebug({enableDebug: true});
 
         this._install_update_hooks();
+        if (this.nativeLoading) {
+            console.info("[wx-frame] native loading, engine owns WebGL");
+            wx.showLoading({title: "加载中", mask: true});
+            if (typeof wx.onError === "function")
+                wx.onError(error => console.error("[wx-frame] error", error));
+            if (typeof wx.onUnhandledRejection === "function")
+                wx.onUnhandledRejection(event => console.error("[wx-frame] rejection", event.reason));
+        }
         this._load_engine();
+        if (this.nativeLoading)
+            return;
 
         const frame = () => {
             if (this.done)
@@ -443,6 +462,8 @@ class RbfxLoading {
                         setTimeout(load, 1000);
                     } else {
                         console.error("[rbfx] subpackage '" + entry.name + "' download failed, giving up", res);
+                        if (this.nativeLoading)
+                            wx.hideLoading();
                         wx_tt.showModal({
                             content: entry.engine ? "游戏引擎下载失败，请检查网络后重新进入游戏"
                                 : "游戏资源下载失败，请检查网络后重新进入游戏",
@@ -561,6 +582,8 @@ class RbfxLoading {
             this.failure_timer = null;
             if (this.done || globalThis.rbfx_engine_running)
                 return;
+            if (this.nativeLoading)
+                wx.hideLoading();
             console.error("[rbfx] engine never came up after the grace window");
             if (globalThis.wx_tt && wx_tt.showModal)
                 wx_tt.showModal({content: "游戏引擎启动失败，请重新进入游戏", showCancel: false});
@@ -607,7 +630,9 @@ class RbfxLoading {
         // The engine owns the canvas from here on; drop the reference so nothing in the
         // loading path can touch it again.
         this.game_canvas = null;
-        if (globalThis.wx_tt && typeof wx_tt.triggerGC === "function")
+        if (this.nativeLoading)
+            wx.hideLoading();
+        else if (globalThis.wx_tt && typeof wx_tt.triggerGC === "function")
             wx_tt.triggerGC();
         // The loading screen is the only component that spans the whole boot, so it owns the
         // cold-start measurement: hand the number to the analytics dashboard. Fire-and-forget

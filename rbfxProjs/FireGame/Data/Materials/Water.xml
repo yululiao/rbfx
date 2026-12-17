@@ -12,8 +12,9 @@
     UOffset/VOffset 的 w 分量实现（M_Default 没有内置滚动，LitWater 的
     NoiseSpeed 顶点滚动干的就是这件事，这里用脚本补上）。
 
-    WaterNoise.dds 拷自引擎 bin/Data/Textures；Plane.mdl 顶点自带 TANGENT，
-    NORMALMAP 技术可用。
+    WaterNoise.png 由引擎 bin/Data/Textures/WaterNoise.dds（DXT1 压缩）解码重存：
+    微信真机的 WebGL 不带 s3tc 扩展，DXT 贴图上传即挂；Plane.mdl 顶点自带
+    TANGENT，NORMALMAP 技术可用。
 
     可调旋钮（与 Config.SEA_TILE 联动：平铺密度改 Config，此处与 main.lua 同步）：
     Roughness（波光锐度：小=针尖亮点“碎”，大=光斑宽但暗“闷”，现 0.2）、
@@ -23,7 +24,7 @@
 <material>
     <technique name="Techniques/LitOpaqueNormalMap.xml" />
     <shader vsdefines="PBR" psdefines="PBR" />
-    <texture slot="Normal" name="Textures/WaterNoise.dds" />
+    <texture slot="Normal" name="Textures/WaterNoise.png" />
     <parameter name="MatDiffColor" value="0.10 0.28 0.40 1" />
     <parameter name="Roughness" value="0.2" />
     <parameter name="Metallic" value="0" />
