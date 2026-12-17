@@ -16,6 +16,10 @@
 #include "Urho3D/RenderAPI/RenderContext.h"
 #include "Urho3D/RenderAPI/RenderPool.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#endif
+
 #include <Diligent/Common/interface/DefaultRawMemoryAllocator.hpp>
 #include <Diligent/Graphics/GraphicsAccessories/interface/GraphicsAccessories.hpp>
 #include <Diligent/Graphics/GraphicsEngine/include/SwapChainBase.hpp>
@@ -489,6 +493,123 @@ TextureFormat SelectDefaultDepthFormat(Diligent::IRenderDevice* device, bool nee
     return TextureFormat::TEX_FORMAT_UNKNOWN;
 }
 
+#ifdef __EMSCRIPTEN__
+static bool IsWeChatWebGL()
+{
+    return EM_ASM_INT({
+        const host = globalThis.rbfx;
+        return host && host.env && host.env.is_wechat && host.game_config &&
+            !host.game_config.enable_emscripten_glx ? 1 : 0;
+    });
+}
+
+// Keep scene and UI in one persistent color attachment. The native canvas is only
+// touched by the final full-screen draw, with no dependency on the previous frame.
+class WeChatBackBuffer
+{
+public:
+    ~WeChatBackBuffer()
+    {
+        if (program_)
+            glDeleteProgram(program_);
+        glDeleteVertexArrays(1, &vao_);
+        glDeleteRenderbuffers(1, &depth_);
+        glDeleteTextures(1, &color_);
+        glDeleteFramebuffers(1, &fbo_);
+    }
+
+    GLuint Resize(int width, int height)
+    {
+        if (!program_)
+        {
+            program_ = glCreateProgram();
+            Attach(GL_VERTEX_SHADER, R"(#version 300 es
+                out vec2 uv;
+                void main() {
+                    uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+                    gl_Position = vec4(uv * 2.0 - 1.0, 0.0, 1.0);
+                })");
+            Attach(GL_FRAGMENT_SHADER, R"(#version 300 es
+                precision highp float;
+                in vec2 uv;
+                uniform sampler2D source;
+                out vec4 result;
+                void main() { result = vec4(texture(source, uv).rgb, 1.0); })");
+            glLinkProgram(program_);
+            GLint linked{};
+            glGetProgramiv(program_, GL_LINK_STATUS, &linked);
+            if (!linked)
+            {
+                char error[512]{};
+                glGetProgramInfoLog(program_, sizeof(error), nullptr, error);
+                URHO3D_LOGERROR("[wx-frame] Present shader link failed: {}", error);
+                return 0;
+            }
+            glGenVertexArrays(1, &vao_);
+            glGenFramebuffers(1, &fbo_);
+            glGenTextures(1, &color_);
+            glGenRenderbuffers(1, &depth_);
+        }
+        glBindTexture(GL_TEXTURE_2D, color_);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+        glBindRenderbuffer(GL_RENDERBUFFER, depth_);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, width, height);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo_);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color_, 0);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depth_);
+        const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        glBindRenderbuffer(GL_RENDERBUFFER, 0);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        if (status != GL_FRAMEBUFFER_COMPLETE)
+        {
+            URHO3D_LOGERROR("[wx-frame] Incomplete offscreen framebuffer: {}", status);
+            return 0;
+        }
+        URHO3D_LOGINFO("[wx-frame] Offscreen back buffer {}x{}", width, height);
+        return fbo_;
+    }
+
+    void Present(int width, int height)
+    {
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        const GLenum back = GL_BACK;
+        glDrawBuffers(1, &back);
+        glViewport(0, 0, width, height);
+        glDisable(GL_SCISSOR_TEST);
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_STENCIL_TEST);
+        glDisable(GL_BLEND);
+        glDisable(GL_CULL_FACE);
+        glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        glBindVertexArray(vao_);
+        glUseProgram(program_);
+        glActiveTexture(GL_TEXTURE0);
+        glBindSampler(0, 0);
+        glBindTexture(GL_TEXTURE_2D, color_);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        if (++frames_ <= 3 || frames_ == 60)
+            URHO3D_LOGINFO("[wx-frame] present {} GL error={}", frames_, glGetError());
+    }
+
+private:
+    void Attach(GLenum type, const char* source)
+    {
+        const GLuint shader = glCreateShader(type);
+        glShaderSource(shader, 1, &source, nullptr);
+        glCompileShader(shader);
+        glAttachShader(program_, shader);
+        glDeleteShader(shader);
+    }
+
+    GLuint program_{}, vao_{}, fbo_{}, color_{}, depth_{};
+    unsigned frames_{};
+};
+#endif
+
 #if GL_SUPPORTED || GLES_SUPPORTED
 class ProxySwapChainGL : public Diligent::SwapChainBase<Diligent::ISwapChainGL>
 {
@@ -501,12 +622,32 @@ public:
         , window_(window)
     {
         InitializeParameters();
+#ifdef __EMSCRIPTEN__
+        if (IsWeChatWebGL())
+        {
+            backBuffer_ = ea::make_unique<WeChatBackBuffer>();
+            m_SwapChainDesc.ColorBufferFormat = TextureFormat::TEX_FORMAT_RGBA8_UNORM;
+            m_SwapChainDesc.DepthBufferFormat = TextureFormat::TEX_FORMAT_D24_UNORM_S8_UINT;
+        }
+#endif
         CreateDummyBuffers();
     }
 
     /// Implement ISwapChainGL
     /// @{
-    void DILIGENT_CALL_TYPE Present(Diligent::Uint32 syncInterval) override { SDL_GL_SwapWindow(window_); }
+    void DILIGENT_CALL_TYPE Present(Diligent::Uint32 syncInterval) override
+    {
+#ifdef __EMSCRIPTEN__
+        if (backBuffer_ && defaultFBO_)
+        {
+            backBuffer_->Present(m_SwapChainDesc.Width, m_SwapChainDesc.Height);
+            // The copy bypassed Diligent. Rebind its FBO, VAO and pipeline on the next draw.
+            if (auto context = m_wpDeviceContext.Lock())
+                context->InvalidateState();
+        }
+#endif
+        SDL_GL_SwapWindow(window_);
+    }
 
     void DILIGENT_CALL_TYPE SetFullscreenMode(const Diligent::DisplayModeAttribs& displayMode) override
     {
@@ -564,6 +705,17 @@ private:
     {
         if (m_SwapChainDesc.Width == 0 || m_SwapChainDesc.Height == 0)
             return;
+
+#ifdef __EMSCRIPTEN__
+        if (backBuffer_)
+        {
+            defaultFBO_ = backBuffer_->Resize(m_SwapChainDesc.Width, m_SwapChainDesc.Height);
+            if (!defaultFBO_)
+                backBuffer_.reset();
+            if (auto context = m_wpDeviceContext.Lock())
+                context->InvalidateState();
+        }
+#endif
 
         Diligent::RefCntAutoPtr<Diligent::IRenderDeviceGL> deviceGL(m_pRenderDevice, Diligent::IID_RenderDeviceGL);
 
@@ -625,6 +777,9 @@ private:
     Diligent::RefCntAutoPtr<Diligent::ITextureView> depthStencilView_;
 
     GLuint defaultFBO_{};
+#ifdef __EMSCRIPTEN__
+    ea::unique_ptr<WeChatBackBuffer> backBuffer_;
+#endif
 };
 #endif
 
@@ -838,6 +993,25 @@ void RenderDevice::InitializeWindow()
         glContext_ = CreateGLContext(window_.get());
         if (!glContext_)
             throw RuntimeException("Could not create OpenGL context: {}", SDL_GetError());
+
+#ifdef __EMSCRIPTEN__
+        // Some WeChat devices return undefined for framebuffer 0. Emscripten expects
+        // null for these object queries or it leaves Diligent's saved FBO uninitialized.
+        if (IsWeChatWebGL())
+        {
+            EM_ASM({
+                const gl = GLctx;
+                const get = gl.getParameter.bind(gl);
+                if (get(0x8CA6) === undefined || get(0x8CAA) === undefined) {
+                    gl.getParameter = function(pname) {
+                        const value = get(pname);
+                        return value === undefined && (pname === 0x8CA6 || pname === 0x8CAA) ? null : value;
+                    };
+                    console.info("[wx-frame] normalized default framebuffer binding");
+                }
+            });
+        }
+#endif
 
         int effectiveMultiSample{};
         if (SDL_GL_GetAttribute(SDL_GL_MULTISAMPLESAMPLES, &effectiveMultiSample) == 0)
