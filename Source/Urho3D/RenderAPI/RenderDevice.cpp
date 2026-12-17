@@ -518,6 +518,13 @@ public:
         glDeleteFramebuffers(1, &fbo_);
     }
 
+    // Emscripten forwards GL.framebuffers[0] (undefined) for the default framebuffer. Browsers
+    // coerce undefined to null, vendor WebGL implementations may ignore the call instead.
+    static void BindDefaultFramebuffer()
+    {
+        EM_ASM({ GLctx.bindFramebuffer(GLctx.FRAMEBUFFER, null); });
+    }
+
     GLuint Resize(int width, int height)
     {
         if (!program_)
@@ -560,7 +567,7 @@ public:
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color_, 0);
         glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depth_);
         const GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        BindDefaultFramebuffer();
         glBindRenderbuffer(GL_RENDERBUFFER, 0);
         glBindTexture(GL_TEXTURE_2D, 0);
         if (status != GL_FRAMEBUFFER_COMPLETE)
@@ -574,9 +581,7 @@ public:
 
     void Present(int width, int height)
     {
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        const GLenum back = GL_BACK;
-        glDrawBuffers(1, &back);
+        BindDefaultFramebuffer();
         glViewport(0, 0, width, height);
         glDisable(GL_SCISSOR_TEST);
         glDisable(GL_DEPTH_TEST);
@@ -593,6 +598,7 @@ public:
         glBindTexture(GL_TEXTURE_2D, 0);
         if (++frames_ <= 3 || frames_ == 60)
             URHO3D_LOGINFO("[wx-frame] present {} GL error={}", frames_, glGetError());
+        glFlush();
     }
 
 private:

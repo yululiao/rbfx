@@ -95,6 +95,13 @@ function (minigame_link_options TARGET)
         "--pre-js=${CMAKE_CURRENT_SOURCE_DIR}/pre-js/rbfx_pre.js"
     )
 
+    # Vendor WebGL returns null for ELEMENT_ARRAY_BUFFER_BINDING queries, which breaks the
+    # emscripten glue's VAO element-buffer shadow (glDrawElements then reads indices from the
+    # wrong place). The JS library replaces the two glue entry points with per-VAO tracking.
+    set (wechat_webgl_lib "${CMAKE_CURRENT_SOURCE_DIR}/js-lib/wechat_webgl.js")
+    target_link_options (${TARGET} PRIVATE "--js-library=${wechat_webgl_lib}")
+    set_property (TARGET ${TARGET} APPEND PROPERTY LINK_DEPENDS "${wechat_webgl_lib}")
+
     # The C API of libdatachannel-wasm (rtc*) is authored in JavaScript and has to be handed
     # to the linker alongside the static library; shared helper with web_executable().
     link_datachannel_wasm (${TARGET})
