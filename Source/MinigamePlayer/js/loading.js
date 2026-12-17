@@ -357,8 +357,8 @@ class RbfxLoading {
     }
 
     run() {
-        if (rbfx.env.is_wechat && rbfx.game_config.enable_debug && typeof wx.setEnableDebug === "function")
-            wx.setEnableDebug({enableDebug: true});
+        if (rbfx.env.is_wechat && typeof wx.setEnableDebug === "function")
+            wx.setEnableDebug({enableDebug: !!rbfx.game_config.enable_debug});
 
         this._install_update_hooks();
         if (this.nativeLoading) {
