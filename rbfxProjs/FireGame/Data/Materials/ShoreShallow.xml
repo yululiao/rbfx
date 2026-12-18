@@ -3,6 +3,6 @@
     <shader vsdefines="" psdefines="" />
     <parameter name="MatDiffColor" value="0.12 0.38 0.40 0.60" />
     <cull value="none" />
-    <!-- Ground layers precede alpha-blended pirates (default order 128, no depth writes). -->
-    <renderorder value="124" />
+    <!-- Shore band 120~123: below the cannon warning disc (127) and alpha-blended pirates (128). -->
+    <renderorder value="120" />
 </material>

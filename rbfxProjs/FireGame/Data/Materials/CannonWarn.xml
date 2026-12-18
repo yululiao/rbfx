@@ -18,7 +18,7 @@
 <material>
     <technique name="Techniques/NoTextureUnlitAlpha.xml" />
     <parameter name="MatDiffColor" value="1 0.35 0.12 0.5" />
-    <!-- 地面层必须先画：alpha 通道里预警盘和海盗 billboard 都不写深度，遮挡全靠渲染顺序。
-         123 低于岸线层（124~127）与海盗（默认 128），海盗才会盖在盘子上而不是被盘子盖住。 -->
-    <renderorder value="123" />
+    <!-- alpha 通道里预警盘和海盗 billboard 都不写深度，遮挡全靠渲染顺序：盘子在岸线层
+         （120~123）之上、海盗（默认 128）之下——盘子完整可见，海盗也盖得住盘子。 -->
+    <renderorder value="127" />
 </material>
