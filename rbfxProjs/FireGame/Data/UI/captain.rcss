@@ -2,31 +2,31 @@
    Keep hit geometry in GameHud.rml and main.lua synchronized. */
 @spritesheet captain_panel {
     src: /Textures/UIStyle/captain_panel.png;
-    resolution: 4x;
-    captain_panel_outer: 0dp 0dp 1536dp 1024dp;
-    captain_panel_inner: 260dp 200dp 1016dp 624dp;
+    resolution: 2x;
+    captain_panel_outer: 0dp 0dp 768dp 512dp;
+    captain_panel_inner: 130dp 100dp 508dp 312dp;
 }
 @spritesheet captain_controls {
     src: /Textures/UIStyle/captain_atlas.png;
-    resolution: 2x;
-    captain_ribbon: 834dp 130dp 420dp 158dp;
-    captain_flag: 8dp 462dp 410dp 264dp;
-    captain_score: 428dp 494dp 399dp 208dp;
-    captain_crest: 865dp 412dp 355dp 350dp;
-    captain_wheel: 0dp 798dp 420dp 427dp;
-    captain_fire: 442dp 824dp 364dp 370dp;
-    captain_gear: 892dp 860dp 300dp 300dp;
+    resolution: 1x;
+    captain_ribbon: 417dp 65dp 210dp 79dp;
+    captain_flag: 4dp 231dp 205dp 132dp;
+    captain_score: 214dp 247dp 199.5dp 104dp;
+    captain_crest: 432.5dp 206dp 177.5dp 175dp;
+    captain_wheel: 0dp 399dp 210dp 213.5dp;
+    captain_fire: 221dp 412dp 182dp 185dp;
+    captain_gear: 446dp 430dp 150dp 150dp;
 }
 /* Keep the complete corner rivets outside the stretchable center.
-   Buttons use 3x independently of the other controls: the fixed top/bottom
+   Buttons use 1.5x independently of the other controls: the fixed top/bottom
    patches occupy 36.7dp together, leaving room in the compact dialog buttons. */
 @spritesheet captain_buttons {
     src: /Textures/UIStyle/captain_atlas.png;
-    resolution: 3x;
-    captain_gold: 14dp 128dp 396dp 158dp;
-    captain_gold_inner: 74dp 184dp 276dp 48dp;
-    captain_teal: 430dp 128dp 396dp 158dp;
-    captain_teal_inner: 490dp 184dp 276dp 48dp;
+    resolution: 1.5x;
+    captain_gold: 7dp 64dp 198dp 79dp;
+    captain_gold_inner: 37dp 92dp 138dp 24dp;
+    captain_teal: 215dp 64dp 198dp 79dp;
+    captain_teal_inner: 245dp 92dp 138dp 24dp;
 }
 .panel_card { decorator: ninepatch(captain_panel_outer, captain_panel_inner); }
 /* Preserve button corners with nine-slicing. The atlas resolution requires the x unit. */

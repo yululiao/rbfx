@@ -212,7 +212,7 @@
     <div data-if="settingsOpen" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: #000000b3; pointer-events: auto;">
         <div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0;">
             <!-- 内边距不是四边等分（三块 panel_card 同此）：panel_pirate 的木框在源图里约
-                 60~70px 厚 / resolution 2.5 ≈ 24~28dp，ninepatch 画在元素的 padding box 上，
+                 30~35px 厚 / resolution 1.25 ≈ 24~28dp，ninepatch 画在元素的 padding box 上，
                  四边都只给 24dp 时文字会直接压在木头上（CJK 字形基本吃满 em 框，行框上方那点空
                  是虚的）。故上 52dp、下 56dp、左右 44dp；比原来 40/44/24 多出 24dp 高度，
                  用 top 各上抬 12dp 抵掉，面板视觉中心不变。

@@ -14,19 +14,19 @@
    按钮不出贴图：底色/描边/圆角全走 dp 单位的原生 background/border——decorator 画的是直角
    四边形、不受 border-radius 裁切，挂在圆角按钮上会露出一圈方框（toy 主题踩过），所以按钮
    只能靠配色（深木/绯红/海军蓝/铜金/铜绿 + 深棕描边）出效果。
-   九宫格只留给面板 panel_pirate（AI 手绘木框 + 羊皮纸 900x583）。sprite 矩形里的 dp 只取数值，
+   九宫格只留给面板 panel_pirate（AI 手绘木框 + 羊皮纸 450x292）。sprite 矩形里的 dp 只取数值，
    单位不参与换算（见 StyleSheetParser 里 Get<float>()），所以写的是原始像素；
    四个数是 x y 宽 高（Rectanglef::FromPositionSize），不是 x0 y0 x1 y1——写成右下角坐标会让
    内框越界，ninepatch 右侧那格反向采样，整块贴图左右翻转（横幅的骷髅被翻到右边就是这个）。
-   resolution 决定四角按多大画（角宽 dp = 原始像素 / resolution）：110px 的角 = 44dp，
+   resolution 决定四角按多大画（角宽 dp = 原始像素 / resolution）：55px 的角 = 44dp，
    正好把铁角件和麻绳整块保住，中间的羊皮纸随便拉伸。 */
 @spritesheet panel_pirate
 {
     src: /Textures/UIStyle/pirate_panel.png;
-    resolution: 2.5x;
-    pirate_panel_outer: 0dp 0dp 900dp 583dp;
-    /* 内框 = (110,110) 起、宽 680 高 363 → 右下角落在 (790,473)，四边各留 110px 的角。 */
-    pirate_panel_inner: 110dp 110dp 680dp 363dp;
+    resolution: 1.25x;
+    pirate_panel_outer: 0dp 0dp 450dp 292dp;
+    /* 内框 = (55,55.09) 起、宽 340 高 181.81 → 右下角落在 (395,236.9)，四边各留约 55px 的角。 */
+    pirate_panel_inner: 55dp 55.09dp 340dp 181.81dp;
 }
 
 body
@@ -226,7 +226,7 @@ textarea
 }
 
 /* 海盗面板（开始/结算/设置/语音/侧边栏）：AI 手绘木框 + 羊皮纸，九宫格拉伸。
-   木框在源图里约 60~70px 厚 = 24~28dp，所以内容 padding 至少 44dp 起（见各面板内联值），
+   木框在源图里约 30~35px 厚 = 24~28dp，所以内容 padding 至少 44dp 起（见各面板内联值），
    文字才不会压到木头上；四角铁角件占 44dp 见方，关闭叉就摆在角件上。
    box-sizing: border-box —— RmlUi 默认 content-box，width:640dp + 左右各 44dp padding 会撑成
    728dp：竖屏画布只有约 702dp，面板会顶出屏幕，而且 left:-320dp 只回退了内容宽的一半、
